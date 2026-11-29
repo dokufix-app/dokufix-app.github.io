@@ -126,7 +126,7 @@
       if (E.dokuHinweis) z.push(E.dokuHinweis);
       return z.join('\n');
     }
-    var s = 'Pat. mit ' + diag + '.';
+    var s = 'Pat. mit ' + diag + (/\.$/.test(diag) ? '' : '.');
     if (ziele.length) s += ' Ziel: ' + liste(ziele) + '.';
     var alle = []; teile.forEach(function (t) { alle = alle.concat(t.m); });
     if (alle.length) s += ' Th.: ' + liste(alle) + '.';
@@ -149,7 +149,7 @@
     ebene = document.createElement('div');
     ebene.className = 'dk-ebene'; ebene.setAttribute('role', 'dialog'); ebene.setAttribute('aria-label', 'Diagnose-Kompass');
     ebene.innerHTML =
-      '<div class="dk-leiste"><button type="button" class="dk-zur">‹ Werkzeuge</button></div>' +
+      '<div class="dk-leiste"><button type="button" class="dk-zur">‹ ' + esc(von && von.zurueck || 'Werkzeuge') + '</button></div>' +
       '<div class="dk-scroll"><div class="dk-seite">' +
       '<h1 class="dk-h1">Diagnose-Kompass</h1>' +
       '<div class="dk-suche"><span class="dk-lupe" aria-hidden="true">' + IC.lupe + '</span>' +
@@ -306,11 +306,46 @@
     function alt() { var a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) { } a.remove(); ok(); }
   }
 
-  window.DK = { oeffneId: function (id) { auf({ ohneFokus: true }); var E = laden('kompass', id); if (E) zeigen(E); }, auf: auf, zu: zu, suchen: suchen, kurztext: kurztext, ausKarte: ausKarte, waehle: function (q) { auf({ ohneFokus: true }); var t = suchen(q)[0]; if (t) waehle(t); } };
+  /* ---------- Treffer zu einer frei eingegebenen Diagnose (Erstbefund) ----------
+     Reihenfolge: bestätigtes Krankheitsbild → ICD-Code im Text → von der App erkannte Wissenskarten → Stichwort im Text. */
+  function finde(text, o) {
+    o = o || {}; var raus = [], gesehen = {}, t = String(text || ''), n = ' ' + norm(t).replace(/[^a-z0-9.]+/g, ' ') + ' ';
+    function dazu(art, E, id) { if (!E || raus.length >= 3) return; var k = E.karte || id; if (gesehen[k]) return; gesehen[k] = 1; raus.push({ art: art, id: id, titel: E.kurzTitel || E.titel, code: (E.icd || E.icd10 || [])[0] || '' }); }
+    function ausKb(id) { var e = eintraege().find(function (x) { return x.karte === id; }); if (e) dazu('kompass', e, e.id); else { var k = karten().find(function (x) { return x.id === id; }); if (k) dazu('karte', k, k.id); } }
+    function passt(e) { return [e.titel, e.kurzTitel].concat(e.stichworte || []).some(function (w) { var x = norm(w).replace(/[^a-z0-9]+/g, ' ').trim(); return x.length >= 5 && n.indexOf(' ' + x) >= 0; }); }
+    if (o.kb) ausKb(o.kb);
+    (t.toUpperCase().match(/\b[A-Z]\d{2}(?:\.\d{1,2})?/g) || []).forEach(function (c) {
+      var ee = eintragFuerCode(c);
+      if (ee.length) { var e = ee.filter(passt)[0] || ee[0]; dazu('kompass', e, e.id); }
+      else { var kk = karteFuerCode(c); if (kk.length) ausKb(kk[0].id); }
+    });
+    (o.kbs || []).forEach(ausKb);
+    if (norm(t).trim().length >= 5) eintraege().forEach(function (e) { if (passt(e)) dazu('kompass', e, e.id); });
+    return raus;
+  }
+  function ausBefund(t) {
+    auf({ ohneFokus: true, zurueck: 'Erstbefund' });
+    var E = laden(t.art, t.id); if (!E) return;
+    merken({ art: t.art, id: t.id, code: (E.icd || [])[0] || t.code, titel: E.titel });
+    zeigen(E);
+    if (t.seite) { zustand.w.seite = t.seite; textNeu(); }
+  }
+
+  window.DK = { finde: finde, ausBefund: ausBefund, oeffneId: function (id) { auf({ ohneFokus: true }); var E = laden('kompass', id); if (E) zeigen(E); }, auf: auf, zu: zu, suchen: suchen, kurztext: kurztext, ausKarte: ausKarte, waehle: function (q) { auf({ ohneFokus: true }); var t = suchen(q)[0]; if (t) waehle(t); } };
 })();
 /* ---------- Gestaltung (W&W hell/dunkel über die App-Variablen) ---------- */
 (function () {
   var css = `
+.dk-bl{display:flex;flex-direction:column;gap:8px;margin:10px 0 4px;animation:dk-bl-rein 220ms cubic-bezier(.23,1,.32,1)}
+@keyframes dk-bl-rein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.dk-bl-k{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid color-mix(in srgb,var(--tape) 28%,transparent);background:color-mix(in srgb,var(--tape) 8%,var(--flaeche));color:inherit;font:inherit;cursor:pointer;transition:transform 120ms ease}
+.dk-bl-k:active{transform:scale(.98)}
+.dk-bl-bild{width:46px;height:46px;border-radius:11px;object-fit:cover;flex:none}
+.dk-bl-t{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.25}
+.dk-bl-t small{font-size:12px;font-weight:600;color:var(--tape)}
+.dk-bl-t b{font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dk-bl-t span{font-size:13px;opacity:.65}
+.dk-bl-pf{font-size:24px;opacity:.4;flex:none}
 .dk-ebene{position:fixed;inset:0;z-index:9000;background:var(--grund);color:var(--schrift);display:flex;flex-direction:column;font-family:var(--ww-font,inherit);
   animation:dk-rein-e 260ms cubic-bezier(.23,1,.32,1)}
 .dk-ebene.dk-raus{animation:dk-raus-e 160ms cubic-bezier(.23,1,.32,1) forwards}
