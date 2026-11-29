@@ -315,11 +315,12 @@
     function passt(e) { return [e.titel, e.kurzTitel].concat(e.stichworte || []).some(function (w) { var x = norm(w).replace(/[^a-z0-9]+/g, ' ').trim(); return x.length >= 5 && n.indexOf(' ' + x) >= 0; }); }
     if (o.kb) ausKb(o.kb);
     (t.toUpperCase().match(/\b[A-Z]\d{2}(?:\.\d{1,2})?/g) || []).forEach(function (c) {
+      if (raus.some(function (r) { return r.code && (r.code === c || c.indexOf(r.code) === 0 || r.code.indexOf(c) === 0); })) return;
       var ee = eintragFuerCode(c);
-      if (ee.length) { var e = ee.filter(passt)[0] || ee[0]; dazu('kompass', e, e.id); }
+      if (ee.length) { var em = ee.filter(passt); (em.length ? em.slice(0, 1) : ee).forEach(function (e) { dazu('kompass', e, e.id); }); }
       else { var kk = karteFuerCode(c); if (kk.length) ausKb(kk[0].id); }
     });
-    (o.kbs || []).forEach(ausKb);
+    if (!raus.length) (o.kbs || []).forEach(ausKb);
     if (norm(t).trim().length >= 5) eintraege().forEach(function (e) { if (passt(e)) dazu('kompass', e, e.id); });
     return raus;
   }
