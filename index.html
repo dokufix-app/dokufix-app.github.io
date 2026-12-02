@@ -5357,6 +5357,15 @@ button.dp-chip-tour b{color:inherit!important}
 .hb-fehltbox{background:var(--hb-knapp-weich);border-radius:20px;padding:14px 16px;margin-top:8px;display:flex;flex-direction:column;gap:8px}
 .hb-fehltbox>b{color:var(--hb-knapp);font-size:15px}
 .hb-fehltbox .hb-abr span{color:var(--schrift)}
+.hb-nnz{display:flex;flex-direction:column;gap:8px;padding:10px 0;border-top:1px solid rgba(0,0,0,.08)}
+.hb-nnk{display:flex;align-items:baseline;gap:10px}
+.hb-nnk b{font-size:17px;color:var(--schrift)}
+.hb-nnk small{font-size:13px;color:var(--schrift2);font-weight:600}
+.hb-nnz .hb-vorschl button{display:inline-flex;flex-direction:column;align-items:flex-start;line-height:1.2;border-radius:14px;padding:8px 12px}
+.hb-nnz .hb-vorschl i{font-style:normal;font-weight:500;font-size:12px;color:var(--schrift2)}
+.hb-nn-ein{width:100%;min-height:44px;border:1px solid var(--feld-rand,var(--linie));border-radius:12px;background:var(--feld,var(--flaeche));padding:0 12px;font:inherit;font-size:16px;color:var(--schrift)}
+.hb-nn-offen{font-style:normal;color:var(--hb-knapp);font-weight:700}
+.hbm-z small.warn{color:var(--hb-knapp,#c2410c)!important;font-weight:700}
 /* Gestaltungswahl */
 .hb-seg{display:inline-grid;grid-auto-flow:column;gap:3px;background:var(--seite);border-radius:12px;padding:3px}
 .hb-seg button{border:0;border-radius:9px;background:none;padding:8px 12px;font-size:13px;font-weight:700;color:var(--schrift2)!important}
@@ -5634,7 +5643,69 @@ function nachnameZu(n) {
   var i = initial(n), K0 = Object.keys(A).filter(function (k) { return (A[k].name || k).trim().charAt(0).toUpperCase() === i && !/\s\S\.?$/.test((A[k].name || "").trim()); });
   return K0.length === 1 ? { k: K0[0], e: A[K0[0]] } : null;
 }
-function abrName(n) { var a = nachnameZu(n); return (a && a.e.name && a.e.name.trim()) || n; }
+// Nachname für die Abrechnung (seit v295). Reihenfolge: von Bruno bestätigt › Adressliste/Zuordnung › voller Name aus dem
+// Dienstplan-Import (praxxo) › gleiche Adresse wie ein Patient mit Nachnamen. Sonst fragt die Abrechnung nach, statt zu raten.
+var NN_KEY = "doku-fix-fk-nachnamen", PARTIKEL = /^(von|van|de|zu|der|den|vom|zum|di|da|del|la|le|ten|ter)$/i;
+function hatInitial(n) { return /\s\S\.?$/.test(String(n || "").trim()); }
+function nnAusVoll(v) {
+  v = String(v || "").replace(/\s+/g, " ").trim(); if (!v) return "";
+  if (v.indexOf(",") > 0) return v.split(",")[0].trim();
+  var t = v.split(" "); if (t.length < 2) return "";
+  var i = t.length - 1; while (i > 1 && PARTIKEL.test(t[i - 1])) i--;
+  return t.slice(i).join(" ");
+}
+function nachnameAus(name) { var x = String(name || "").replace(/\s+/g, " ").trim(); if (!x || hatInitial(x)) return ""; return x.indexOf(" ") < 0 && x.indexOf(",") < 0 ? x : nnAusVoll(x); }
+function nnInitial(nn) { var t = String(nn || "").split(/[\s,]+/).filter(function (w) { return w && !PARTIKEL.test(w); }); return (t[0] || "").charAt(0).toUpperCase(); }
+function passtInitial(n, nn) { var i = initial(n); return !i || nnInitial(nn) === i; }
+var planNnMemo = null, planNnT = 0;
+function planNachnamen() {
+  var t = Date.now(); if (planNnMemo && t - planNnT < 3000) return planNnMemo;
+  var P = plaene(), m = {};
+  Object.keys(P).forEach(function (d) { (P[d].eintraege || []).forEach(function (x) {
+    if (!x.name || !x._voll || x.frei) return; var nn = nnAusVoll(x._voll); if (!nn || !passtInitial(x.name, nn)) return;
+    var k = schluessel(x.name); (m[k] = m[k] || {})[nn] = 1;
+  }); });
+  planNnMemo = m; planNnT = t; return m;
+}
+function nnGemerkt() { return lies(NN_KEY, {}); }
+function nachnameInfo(n) {
+  var k = schluessel(n); if (!k) return null;
+  var M = nnGemerkt(); if (typeof M[k] === "string" && M[k].trim()) return { nn: M[k].trim(), wie: "gemerkt" };
+  var A = adressen(), a = adrEintrag(n);
+  if (a) { var x = (a.e.nachname || "").trim() || nachnameAus(a.e.name || a.k); if (x) return { nn: x, wie: "liste" }; }
+  for (var c in A) if ((A[c].alias || []).some(function (y) { return schluessel(y) === k; })) { var z = nachnameAus(A[c].name || c); if (z) return { nn: z, wie: "liste" }; }
+  if (!hatInitial(n)) { var y0 = nachnameAus(n); if (y0) return { nn: y0, wie: "name" }; }
+  var pn = planNachnamen()[k], pk = pn ? Object.keys(pn) : [];
+  if (pk.length === 1) return { nn: pk[0], wie: "dienstplan" };
+  if (pk.length > 1) return null; // zwei verschiedene Patienten mit gleichem Kurznamen: nachfragen
+  var pa = normAdr(String(planAdressen()[k] || (a && a.e.adresse) || "").split(",")[0]);
+  if (pa) { var tr = Object.keys(A).filter(function (c2) { return nachnameAus(A[c2].name || c2) && normAdr(String(A[c2].adresse || "").split(",")[0]) === pa; }).map(function (c2) { return nachnameAus(A[c2].name || c2); });
+    tr = tr.filter(function (v, i) { return tr.indexOf(v) === i && passtInitial(n, v); }); if (tr.length === 1) return { nn: tr[0], wie: "adresse" }; }
+  return null;
+}
+function nnMerken(n, nn) { var M = nnGemerkt(), k = schluessel(n); if (!k) return; nn = String(nn || "").replace(/\s+/g, " ").trim(); if (nn) M[k] = nn; else delete M[k]; schreib(NN_KEY, M); }
+// Was aus dem Dienstplan sicher erkannt wurde, wird gemerkt, damit es auch bleibt, wenn alte Pläne gelöscht sind
+function nnLernen() {
+  var F = fahrten(), M = nnGemerkt(), neu = 0;
+  Object.keys(F).forEach(function (key) { (F[key].namen || []).forEach(function (n) { var k = schluessel(n); if (!k || M[k]) return; var i = nachnameInfo(n); if (i && i.wie === "dienstplan") { M[k] = i.nn; neu++; } }); });
+  if (neu) schreib(NN_KEY, M); return neu;
+}
+// Namen eines Monats, zu denen der Nachname fehlt, mit den Tagen, an denen sie vorkommen
+function unklareNamen(ym) {
+  var U = {}, R = [];
+  monatsListe(ym).forEach(function (e) { (e.namen || []).forEach(function (n) { if (nachnameInfo(n)) return; var k = schluessel(n); if (!U[k]) { U[k] = { n: n, tage: [] }; R.push(U[k]); } if (U[k].tage.indexOf(e.datum) < 0) U[k].tage.push(e.datum); }); });
+  return R;
+}
+function nnVorschlaege(n) {
+  var i = initial(n), k = schluessel(n), A = adressen(), M = nnGemerkt(), F = fahrten(), L = {};
+  function dazu(nn, adr) { nn = String(nn || "").trim(); if (!nn || (i && nnInitial(nn) !== i)) return; if (!L[nn]) L[nn] = adr || ""; else if (!L[nn] && adr) L[nn] = adr; }
+  Object.keys(planNachnamen()[k] || {}).forEach(function (nn) { dazu(nn, ""); });
+  Object.keys(A).forEach(function (c) { dazu(nachnameAus(A[c].name || c), A[c].adresse); });
+  Object.keys(M).forEach(function (c) { dazu(M[c], ""); });
+  Object.keys(F).forEach(function (c) { if (F[c].quelle === "alt") (F[c].namen || []).forEach(function (x) { dazu(nachnameAus(x), ""); }); });
+  return Object.keys(L).sort(function (a, b) { return a.localeCompare(b, "de"); }).slice(0, 12).map(function (nn) { return { nn: nn, adresse: L[nn] }; });
+}
+function abrName(n) { var a = nachnameInfo(n); return a ? a.nn : n; }
 function vollstaendig(n) { var x = abrName(n).trim(); return /^\S+(\s+\S+)*\s+\S{2,}$/.test(x) && !/\s\S\.?$/.test(x); }
 function zuordnen(dfName, key) {
   var A = adressen(); if (!A[key]) return;
@@ -6595,13 +6666,13 @@ function adrEvents(o, fertig) {
 }
 
 /* ---------- Fahrtkosten-Ansicht ---------- */
-function fahrtkostenOeffnen(ym, zurueck, markiert, adrAuf) {
+function fahrtkostenOeffnen(ym, zurueck, markiert, adrAuf, frage) {
   var o = oeffnen(NAME, zurueck || "Mehr");
   o.classList.add("hb-fk-seite");
-  var S = { ym: ym || heute().slice(0, 7), auf: null, markiert: markiert || null, adrAuf: !!adrAuf, add: null };
+  var S = { ym: ym || heute().slice(0, 7), auf: null, markiert: markiert || null, adrAuf: !!adrAuf, add: null, frage: !!frage };
   OV.S = S;
   function zeichne() {
-    var L = monatsListe(S.ym), t = summe(L), y = +S.ym.slice(0, 4), m = +S.ym.slice(5, 7);
+    nnLernen(); var L = monatsListe(S.ym), t = summe(L), y = +S.ym.slice(0, 4), m = +S.ym.slice(5, 7), U = unklareNamen(S.ym);
     var A = adressen(), ak = Object.keys(A).sort(function (a, b) { return (A[a].name || a).localeCompare(A[b].name || b, "de"); });
     var ohne = ak.filter(function (k) { return !(A[k].adresse || "").trim(); }).length;
     var h = '<div class="hb-leiste"><button type="button" class="hb-zurueck" data-k="zu">' + IC.zur + '<span>' + esc(OV.zurueck) + '</span></button></div>' +
@@ -6612,22 +6683,23 @@ function fahrtkostenOeffnen(ym, zurueck, markiert, adrAuf) {
       (t.offen ? '<p class="hb-warn">' + (t.offen === 1 ? "Ein Tag hat" : t.offen + " Tage haben") + ' noch keine km, weil eine Adresse fehlt. Unten unter „Adressen“ nachtragen.</p>' : "") +
       '<ul class="hb-liste">' + (L.length ? L.map(zeile).join("") : '<li class="hb-leer"><b>Noch keine Fahrten</b>Hausbesuche aus dem Dienstplan werden am Tag selbst eingetragen.</li>') + '</ul>' +
       (S.add ? addForm() : '<button type="button" class="hb-knopf zwei" data-k="add">Tag nachtragen</button>') +
-      (S.fehlt && S.fehlt.length ? fehltBox() : '<button type="button" class="hb-knopf" data-k="jpg"' + (L.length ? "" : " disabled") + '>Abrechnung als JPEG speichern</button>') + '<p class="hb-hinw hb-jpg-hinw"></p>' +
+      (U.length ? nnBox(U) : '<button type="button" class="hb-knopf" data-k="jpg"' + (L.length ? "" : " disabled") + '>Abrechnung als JPEG speichern</button>') + '<p class="hb-hinw hb-jpg-hinw"></p>' +
       '<h3>Einstellungen</h3><div class="hb-gruppe">' +
       '<button type="button" class="hb-opt hb-auf" data-k="adr" aria-expanded="' + S.adrAuf + '"><span>Adressen der Hausbesuch-Patienten<small>' + ak.length + (ak.length === 1 ? " Patient" : " Patienten") + (ohne ? " · " + ohne + " ohne Adresse" : "") + '</small></span><b>' + (S.adrAuf ? "‹" : "›") + '</b></button>' +
       (S.adrAuf ? adrListe(A, ak) : "") + '</div>' +
       '<p class="hb-hinw">Die km rechnet Doku-Fix offline mit dem Straßennetz von OpenStreetMap, 0,30 € pro km. Korrigierst du einen Wert, merkt sich Doku-Fix die Strecke und nimmt sie beim nächsten Mal mit denselben Patienten wieder. Alles bleibt auf diesem Gerät und ist in der Sicherung enthalten.</p></div>';
     o.innerHTML = h;
     var mk = S.markiert && o.querySelector('[data-tag="' + S.markiert + '"]'); if (mk) { mk.scrollIntoView({ block: "center" }); S.markiert = null; }
+    if (S.frage) { S.frage = false; var fb = o.querySelector(".hb-nnbox"); if (fb) fb.scrollIntoView({ block: "center" }); }
   }
   function zeile(e) {
-    var d = new Date(e.datum + "T12:00:00"), auf = S.auf === e.key, namen = (e.namen || []).map(function (n) { return abrName(n).replace(/ /g, "\u00a0"); }).join(" – ");
+    var d = new Date(e.datum + "T12:00:00"), auf = S.auf === e.key, namen = (e.namen || []).map(function (n) { var i0 = nachnameInfo(n); return i0 ? esc(i0.nn).replace(/ /g, "\u00a0") : '<em class="hb-nn-offen">' + esc(n).replace(/ /g, "\u00a0") + '</em>'; }).join(" – ");
     var teil = e.teil ? (e.ende && (!e.start || e.teil === 1) ? "vor der Praxis" : e.start ? "nach der Praxis" : "Tour " + e.teil) : "";
     var h = '<li class="hb-z' + (auf ? " auf" : "") + '" data-tag="' + esc(e.datum) + '"><button type="button" class="hb-zk" data-k="z" data-key="' + esc(e.key) + '" aria-expanded="' + auf + '">' +
       '<span class="hb-zd"><b>' + esc(datKurz(e.datum)) + '</b><small>' + WK[d.getDay()] + '</small></span>' +
-      '<span class="hb-zn">' + esc(namen) + (teil ? '<small>' + teil + '</small>' : "") + '</span>' +
+      '<span class="hb-zn">' + namen + (teil ? '<small>' + teil + '</small>' : "") + '</span>' +
       '<span class="hb-zkm' + (e.km == null ? " offen" : "") + '">' + esc(kmTxt(e.km)) + (e.km == null ? "" : " km") + (e.korr && e.kmKarte != null && e.km !== e.kmKarte ? '<small>korrigiert</small>' : e.quelle === "hand" ? '<small>nachgetragen</small>' : e.quelle === "alt" ? '<small>übernommen</small>' : "") + '</span></button>';
-    var unklar = auf ? (e.namen || []).filter(function (n, i, A0) { return initial(n) && abrName(n) === n && A0.indexOf(n) === i; }) : [];
+    var unklar = [];
     if (auf) {
       h += '<div class="hb-zx">' + unklar.map(function (n) {
         var A = adressen(), i = initial(n), K1 = Object.keys(A).filter(function (k) { return (A[k].name || k).trim().charAt(0).toUpperCase() === i && !/\s\S\.?$/.test((A[k].name || "").trim()); }).sort(function (a, b) { return (A[a].name || a).localeCompare(A[b].name || b, "de"); });
@@ -6647,6 +6719,15 @@ function fahrtkostenOeffnen(ym, zurueck, markiert, adrAuf) {
       return '<li><b>' + esc(e.name || k) + (e.alias && e.alias.length ? '<small>im Dienstplan: ' + esc(e.alias.join(", ")) + '</small>' : "") + '</b><div class="hb-adr"><input type="text" autocomplete="off" placeholder="Straße und Hausnummer" aria-label="Adresse von ' + esc(e.name || k) + '" value="' + esc(e.adresse || "") + '" data-name="' + esc(e.name || k) + '"><div class="hb-vorschl"></div><small></small></div>' +
         '</li>';
     }).join("") + '</ul>';
+  }
+  function nnBox(U) {
+    return '<div class="hb-fehltbox hb-nnbox"><b>' + (U.length === 1 ? "Ein Nachname fehlt" : U.length + " Nachnamen fehlen") + ' für die Abrechnung</b><p class="hb-hinw">Im Dienstplan steht nur Vorname und Anfangsbuchstabe. Tipp an, wer gemeint ist, oder schreib den Nachnamen. Doku-Fix merkt sich das, danach geht es automatisch.</p>' +
+      U.map(function (u0) {
+        var V = nnVorschlaege(u0.n), i = initial(u0.n);
+        return '<div class="hb-nnz"><div class="hb-nnk"><b>' + esc(u0.n) + '</b><small>' + u0.tage.map(datKurz).join(", ") + '</small></div>' +
+          (V.length ? '<div class="hb-vorschl">' + V.map(function (v) { return '<button type="button" data-k="nn-wahl" data-n="' + esc(u0.n) + '" data-nn="' + esc(v.nn) + '">' + esc(v.nn) + (v.adresse ? '<i>' + esc(v.adresse) + '</i>' : "") + '</button>'; }).join("") + '</div>' : "") +
+          '<input type="text" class="hb-nn-ein" data-nn-n="' + esc(u0.n) + '" autocomplete="off" autocapitalize="words" placeholder="' + (V.length ? "Anderer Nachname" : "Nachname") + (i ? " mit " + esc(i) + " …" : "") + '" aria-label="Nachname von ' + esc(u0.n) + '"></div>';
+      }).join("") + '<button type="button" class="hb-knopf" data-k="nn-ok">Übernehmen</button></div>';
   }
   function fehltBox() {
     return '<div class="hb-fehltbox"><b>Für die Abrechnung fehlen noch Vornamen</b><p class="hb-hinw">Trag Vor- und Nachname ein. Doku-Fix merkt sich das für die nächsten Monate.</p>' +
@@ -6691,6 +6772,8 @@ function fahrtkostenOeffnen(ym, zurueck, markiert, adrAuf) {
     if (k === "mon") { var d = new Date(+S.ym.slice(0, 4), +S.ym.slice(5, 7) - 1 + +t.getAttribute("data-r"), 1); S.ym = iso(d).slice(0, 7); S.auf = null; zeichne(); return; }
     if (k === "z") { S.auf = S.auf === key ? null : key; zeichne(); return; }
     if (k === "fk-zuord") { zuordnen(t.getAttribute("data-n"), t.getAttribute("data-key")); zeichne(); return; }
+    if (k === "nn-wahl") { nnMerken(t.getAttribute("data-n"), t.getAttribute("data-nn")); S.frage = true; zeichne(); return; }
+    if (k === "nn-ok") { o.querySelectorAll(".hb-nn-ein").forEach(function (i0) { var v = i0.value.trim(); if (v) nnMerken(i0.getAttribute("data-nn-n"), v); }); S.frage = true; zeichne(); return; }
     if (k === "km") { var v = (o.querySelector("#hb-km").value || "").trim().replace(",", "."), km = v === "" ? null : Math.round(parseFloat(v) * 10) / 10; if (v !== "" && !isFinite(km)) return; speichereKm(key, km); S.auf = null; zeichne(); return; }
     if (k === "karte-km") { var F0 = fahrten(); speichereKm(key, F0[key].kmKarte); S.auf = null; zeichne(); return; }
     if (k === "weg") { if (!t.classList.contains("sicher")) { t.classList.add("sicher"); t.textContent = "Wirklich entfernen?"; return; } var F1 = fahrten(); delete F1[key]; schreib(FK_KEY, F1); S.auf = null; zeichne(); return; }
@@ -6715,6 +6798,7 @@ function fahrtkostenOeffnen(ym, zurueck, markiert, adrAuf) {
       schreib(FK_KEY, F2); S.ym = dd.slice(0, 7); S.add = null; S.markiert = dd; zeichne(); return;
     }
     if (k === "jpg" || k === "jpg-ok" || k === "jpg-trotzdem") {
+      if (unklareNamen(S.ym).length) { S.frage = true; zeichne(); return; }
       if (k === "jpg-ok") o.querySelectorAll(".hb-fehltbox input[data-abr]").forEach(function (i) { if (i.value.trim()) adrSetzen(i.getAttribute("data-abr"), "abr", i.value.trim()); });
       S.fehlt = null; zeichne();
       var hin = o.querySelector(".hb-jpg-hinw"); hin.textContent = "";
@@ -6724,6 +6808,7 @@ function fahrtkostenOeffnen(ym, zurueck, markiert, adrAuf) {
       try { var r2 = await speichern(blob, name); if (r2) { var s1 = lies(EX_KEY, {}); s1[S.ym] = new Date().toISOString(); schreib(EX_KEY, s1); } hin.textContent = r2 === false ? "Speichern hat nicht geklappt." : r2 ? "Gespeichert." : ""; } catch (x) { hin.textContent = "Speichern hat nicht geklappt."; }
     }
   });
+  o.addEventListener("keydown", function (ev) { if (ev.key === "Enter" && ev.target.classList && ev.target.classList.contains("hb-nn-ein")) { ev.preventDefault(); var b0 = o.querySelector('[data-k="nn-ok"]'); if (b0) b0.click(); } });
   o.addEventListener("change", function (ev) {
     if (ev.target.id === "hb-th") { try { TRESOR.setItem(TH_KEY, ev.target.value.trim()); } catch (x) {} }
     if (ev.target.hasAttribute("data-abr")) adrSetzen(ev.target.getAttribute("data-abr"), "abr", ev.target.value.trim());
@@ -6781,12 +6866,13 @@ function sicherung() {
   if (Object.keys(a).length) o.hbAdressen = a; if (Object.keys(f).length) o.fahrtkosten = f; if (Object.keys(r).length) o.hbRouten = r; if (th) o.therapeut = th;
   var sp = sperren(); if (Object.keys(sp).length) o.hbSperren = sp;
   var ab = lies(AB_KEY, {}); if (Object.keys(ab).length) o.fkAbgerechnet = ab;
+  var nm = nnGemerkt(); if (Object.keys(nm).length) o.fkNachnamen = nm;
   return o;
 }
 function einspielen(x) {
   if (!x || typeof x !== "object") return;
   function misch(key, neu) { if (!neu || typeof neu !== "object") return; var alt = lies(key, {}); Object.keys(neu).forEach(function (k) { if (!(k in alt)) alt[k] = neu[k]; }); schreib(key, alt); }
-  misch(ADR_KEY, x.hbAdressen); misch(RT_KEY, x.hbRouten); misch(SP_KEY, x.hbSperren); misch(AB_KEY, x.fkAbgerechnet);
+  misch(ADR_KEY, x.hbAdressen); misch(RT_KEY, x.hbRouten); misch(SP_KEY, x.hbSperren); misch(AB_KEY, x.fkAbgerechnet); misch(NN_KEY, x.fkNachnamen);
   if (x.fahrtkosten && typeof x.fahrtkosten === "object") {
     var F = fahrten(), tage = {};
     Object.keys(x.fahrtkosten).forEach(function (k) { if (x.fahrtkosten[k].quelle === "alt") tage[x.fahrtkosten[k].datum] = 1; });
@@ -6891,7 +6977,8 @@ function mehrPanel(el) {
     '<button type="button" class="hbm-z" data-m="liste"><span class="t hbm-link">Alle Tage im ' + mon + '</span><span class="pf">›</span></button></div>';
   // Abrechnung, Sperrungen, Adressen
   var vm = vormonat(), vmon = MON[+vm.slice(5, 7) - 1], ex = lies(EX_KEY, {})[vm], vmL = monatsListe(vm);
-  var exSub = ex ? '<small class="ok">✓ als JPEG gesichert am ' + new Date(ex).getDate() + "." + (new Date(ex).getMonth() + 1) + '.</small>' : vmL.length ? '<small>noch nicht gesichert · antippen zum Sichern</small>' : '<small>keine Fahrten</small>';
+  var vmU = vmL.length ? unklareNamen(vm).length : 0;
+  var exSub = vmU ? '<small class="warn">' + (vmU === 1 ? "1 Nachname fehlt" : vmU + " Nachnamen fehlen") + ' · antippen zum Klären</small>' : ex ? '<small class="ok">✓ als JPEG gesichert am ' + new Date(ex).getDate() + "." + (new Date(ex).getMonth() + 1) + '.</small>' : vmL.length ? '<small>noch nicht gesichert · antippen zum Sichern</small>' : '<small>keine Fahrten</small>';
   var SP = sperren(), spA = Object.keys(SP).filter(function (id) { return sperrAktiv(SP[id], h); }), A = adressen(), ak = Object.keys(A), ohne = ak.filter(function (k) { return !A[k].adresse; }).length;
   var restH = '<div class="hbm-gruppe">' +
     '<button type="button" class="hbm-z" data-m="vm"' + (vmL.length ? "" : " disabled") + '><span class="t">Abrechnung ' + vmon + exSub + '</span><span class="pf">›</span></button>' +
@@ -6910,6 +6997,7 @@ function mehrKlick(ev, el) {
   else if (m === "liste") fahrtkostenOeffnen(heute().slice(0, 7), "Mehr");
   else if (m === "adr") fahrtkostenOeffnen(heute().slice(0, 7), "Mehr", null, true);
   else if (m === "sperr") tourOeffnen(heute(), "Mehr");
+  else if (m === "vm" && (nnLernen(), unklareNamen(vormonat()).length)) fahrtkostenOeffnen(vormonat(), "Mehr", null, false, true);
   else if (m === "vm") { var sm = b.querySelector("small"); if (sm) sm.textContent = "wird erstellt …"; vormonatSichern().then(function () { mehrPanel(el); }); }
 }
 window.HB = { hbBereinigen: function (E) { hbUnmoeglich(E, true).forEach(function (x) { x.hb = false; delete x.hbAuto; }); }, mehrPanel: mehrPanel, exportPruefen: exportPruefen, kmFuer: function (n, d) { return karte().then(function () { return kmFuer(n, d); }); }, tour: tourOeffnen, fahrtkosten: fahrtkostenOeffnen, schliessen: schliessen, sync: sync, monatsKm: monatsKm, sicherung: sicherung, einspielen: einspielen, offeneTage: offeneTage };
@@ -6920,15 +7008,16 @@ function exportPruefen() {
   var ym = vormonat(), st = lies(EX_KEY, {}), L = monatsListe(ym);
   if (!L.length || st[ym] || (st.spaeter && st.spaeter === heute())) return;
   if (document.getElementById("hb-ov") || document.getElementById("hb-export")) return;
-  var t = summe(L), mon = MON[+ym.slice(5, 7) - 1], d = document.createElement("div");
+  nnLernen(); var t = summe(L), mon = MON[+ym.slice(5, 7) - 1], d = document.createElement("div"), nU = unklareNamen(ym).length;
   d.id = "hb-export"; d.className = "hb-ex-leiste"; d.setAttribute("role", "region"); d.setAttribute("aria-label", "Fahrkostenabrechnung " + mon);
-  d.innerHTML = '<div class="hb-ex-karte"><button type="button" class="hb-ex-text" data-x="liste"><b>Abrechnung ' + mon + ' ist fertig</b><span>' + kmTxt(t.km) + ' km · ' + euroTxt(t.cent) + ' €' + (t.offen ? ' · ' + t.offen + ' ohne km' : '') + '<i> · ansehen ›</i></span></button>' +
-    '<button type="button" class="hb-knopf" data-x="ja">Sichern</button><button type="button" class="hb-ex-sp" data-x="spaeter" aria-label="Morgen wieder erinnern">Morgen</button><p class="hb-hinw hb-ex-hinw"></p></div>';
+  d.innerHTML = '<div class="hb-ex-karte"><button type="button" class="hb-ex-text" data-x="liste"><b>Abrechnung ' + mon + ' ist fertig</b><span>' + kmTxt(t.km) + ' km · ' + euroTxt(t.cent) + ' €' + (t.offen ? ' · ' + t.offen + ' ohne km' : '') + (nU ? ' · ' + (nU === 1 ? "1 Nachname fehlt" : nU + " Nachnamen fehlen") : '') + '<i> · ansehen ›</i></span></button>' +
+    '<button type="button" class="hb-knopf" data-x="ja">' + (nU ? "Klären" : "Sichern") + '</button><button type="button" class="hb-ex-sp" data-x="spaeter" aria-label="Morgen wieder erinnern">Morgen</button><p class="hb-hinw hb-ex-hinw"></p></div>';
   document.body.appendChild(d);
   d.addEventListener("click", async function (ev) {
     var b = ev.target.closest("[data-x]"); if (!b) return; var x = b.getAttribute("data-x"), s0 = lies(EX_KEY, {});
     if (x === "spaeter") { s0.spaeter = heute(); schreib(EX_KEY, s0); d.remove(); return; }
     if (x === "liste") { d.remove(); fahrtkostenOeffnen(ym, "Doku-Fix"); return; }
+    if (unklareNamen(ym).length) { d.remove(); fahrtkostenOeffnen(ym, "Doku-Fix", null, false, true); return; }
     b.disabled = true;
     try { await (document.fonts && document.fonts.ready); } catch (e) {}
     var blob = await new Promise(function (r) { blatt(ym).toBlob(r, "image/jpeg", 0.95); });
