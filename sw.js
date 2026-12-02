@@ -9,13 +9,29 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k.startsWith('doku-fix-v')).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
+// Netz hat NETZ_MS Zeit. Antwortet es nicht (WLAN verbunden, aber kein Durchkommen),
+// startet die App aus dem Zwischenspeicher, statt weiß stehen zu bleiben. Die Netzanfrage
+// läuft im Hintergrund weiter und legt die neue Fassung für den nächsten Start ab.
+const NETZ_MS = 3000;
+let langsamBis = 0; // nach einem Hänger die übrigen Dateien des Starts sofort aus dem Speicher
+function ausSpeicher(r) {
+  return caches.match(r, { ignoreSearch: true }).then(g => g || (r.mode === 'navigate' ? caches.match('./index.html') : undefined));
+}
 self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
-  e.respondWith(
-    fetch(r.mode === 'navigate' ? r.url : r, { cache: 'no-cache' }).then(antwort => {
-      if (antwort.ok) { const kopie = antwort.clone(); const ziel = new URL(r.url); ziel.search = ''; ziel.hash = ''; caches.open(CACHE).then(c => c.put(ziel.href, kopie)); }
-      return antwort;
-    }).catch(() => caches.match(r, { ignoreSearch: true }).then(g => g || (r.mode === 'navigate' ? caches.match('./index.html') : undefined)))
-  );
+  const netz = fetch(r.mode === 'navigate' ? r.url : r, { cache: 'no-cache' }).then(antwort => {
+    if (antwort.ok) { const kopie = antwort.clone(); const ziel = new URL(r.url); ziel.search = ''; ziel.hash = ''; caches.open(CACHE).then(c => c.put(ziel.href, kopie)).catch(() => {}); }
+    return antwort;
+  });
+  e.waitUntil(netz.catch(() => {}));
+  e.respondWith(new Promise(fertig => {
+    let erledigt = false;
+    const nimm = a => { if (!erledigt && a) { erledigt = true; fertig(a); } };
+    const uhr = setTimeout(() => { langsamBis = Date.now() + 20000; ausSpeicher(r).then(nimm); }, Date.now() < langsamBis ? 0 : NETZ_MS);
+    netz.then(a => { clearTimeout(uhr); if (!erledigt) langsamBis = 0; nimm(a); }).catch(() => {
+      clearTimeout(uhr);
+      ausSpeicher(r).then(g => nimm(g || Response.error()));
+    });
+  }));
 });
