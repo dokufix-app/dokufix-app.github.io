@@ -5683,11 +5683,22 @@ function nachnameInfo(n) {
     tr = tr.filter(function (v, i) { return tr.indexOf(v) === i && passtInitial(n, v); }); if (tr.length === 1) return { nn: tr[0], wie: "adresse" }; }
   return null;
 }
-function nnMerken(n, nn) { var M = nnGemerkt(), k = schluessel(n); if (!k) return; nn = String(nn || "").replace(/\s+/g, " ").trim(); if (nn) M[k] = nn; else delete M[k]; schreib(NN_KEY, M); }
+function nnMerken(n, nn) { var M = nnGemerkt(), k = schluessel(n); if (!k) return; nn = String(nn || "").replace(/\s+/g, " ").trim(); if (nn) M[k] = nn; else delete M[k]; schreib(NN_KEY, M); if (nn) fundusMerken(n, nn); }
+// Gelernter Nachname kommt auch in die Adressliste (Fundus): am Eintrag des Dienstplan-Namens oder als Zuordnung beim Patienten mit diesem Nachnamen
+function fundusMerken(n, nn) {
+  var A = adressen(), k = schluessel(n);
+  if (A[k] && !nachnameAus(A[k].name || k)) A[k].nachname = nn;
+  else if (!A[k]) {
+    var z = Object.keys(A).filter(function (c) { return nachnameAus(A[c].name || c) === nn || (A[c].nachname || "") === nn; });
+    if (z.length === 1) A[z[0]].alias = (A[z[0]].alias || []).filter(function (x) { return schluessel(x) !== k; }).concat([n]);
+    else A[k] = { name: n, nachname: nn };
+  } else return;
+  schreib(ADR_KEY, A);
+}
 // Was aus dem Dienstplan sicher erkannt wurde, wird gemerkt, damit es auch bleibt, wenn alte Pläne gelöscht sind
 function nnLernen() {
   var F = fahrten(), M = nnGemerkt(), neu = 0;
-  Object.keys(F).forEach(function (key) { (F[key].namen || []).forEach(function (n) { var k = schluessel(n); if (!k || M[k]) return; var i = nachnameInfo(n); if (i && i.wie === "dienstplan") { M[k] = i.nn; neu++; } }); });
+  Object.keys(F).forEach(function (key) { (F[key].namen || []).forEach(function (n) { var k = schluessel(n); if (!k || M[k]) return; var i = nachnameInfo(n); if (i && (i.wie === "dienstplan" || i.wie === "adresse")) { M[k] = i.nn; neu++; fundusMerken(n, i.nn); } }); });
   if (neu) schreib(NN_KEY, M); return neu;
 }
 // Namen eines Monats, zu denen der Nachname fehlt, mit den Tagen, an denen sie vorkommen
@@ -6716,7 +6727,7 @@ function fahrtkostenOeffnen(ym, zurueck, markiert, adrAuf, frage) {
     if (!ak.length) return '<p class="hb-hinw hb-innen">Noch leer. Adressen trägst du in der Tour ein, wenn du einen Patienten ohne Adresse antippst.</p>';
     return '<ul class="hb-adrliste">' + ak.map(function (k) {
       var e = A[k];
-      return '<li><b>' + esc(e.name || k) + (e.alias && e.alias.length ? '<small>im Dienstplan: ' + esc(e.alias.join(", ")) + '</small>' : "") + '</b><div class="hb-adr"><input type="text" autocomplete="off" placeholder="Straße und Hausnummer" aria-label="Adresse von ' + esc(e.name || k) + '" value="' + esc(e.adresse || "") + '" data-name="' + esc(e.name || k) + '"><div class="hb-vorschl"></div><small></small></div>' +
+      return '<li><b>' + esc(e.name || k) + (e.nachname ? '<small>auf der Abrechnung: ' + esc(e.nachname) + '</small>' : "") + (e.alias && e.alias.length ? '<small>im Dienstplan: ' + esc(e.alias.join(", ")) + '</small>' : "") + '</b><div class="hb-adr"><input type="text" autocomplete="off" placeholder="Straße und Hausnummer" aria-label="Adresse von ' + esc(e.name || k) + '" value="' + esc(e.adresse || "") + '" data-name="' + esc(e.name || k) + '"><div class="hb-vorschl"></div><small></small></div>' +
         '</li>';
     }).join("") + '</ul>';
   }
