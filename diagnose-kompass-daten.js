@@ -1349,6 +1349,61 @@ window.DK_DATEN.push(
     ]
   },
   {
+    id: 'K-NE12', karte: 'NE12', icd: ['R26', 'R29.6'], titel: 'Gangstörung und Sturzrisiko', kurzTitel: 'Gang und Sturz',
+    dokuDiagnose: 'Gangstörung mit erhöhtem Sturzrisiko', bereich: 'Neurologie', status: 'Entwurf, fachlich prüfen (08.12.2026)', geprueft: false,
+    stichworte: ['gangstörung', 'gangunsicherheit', 'sturz', 'sturzneigung', 'sturzgefahr', 'sturzrisiko', 'sturzprophylaxe', 'gleichgewichtsstörung', 'ataktischer gang', 'gehbeschwerden', 'geriatrie'],
+    untertitel: 'Inhalte aus der Wissenskarte NE12 (Entwurf 08.12.2026), nach Vorgehen sortiert',
+    abriss: [
+      'Gangstörung ist ein Symptom, keine Diagnose: erst fragen, wie schnell sie kam. Akut mit Ausfällen heißt 112.',
+      'Einstufen nach den World Guidelines 2022: drei Fragen (Sturz, Unsicherheit, Angst), dann Gehtempo oder Timed Up and Go.',
+      'Am besten belegt: Gleichgewichts- und Funktionstraining, mindestens 3 h pro Woche, progressiv, mindestens 12 Wochen (Sturzrate etwa −24 bis −42 %).',
+      'Bei hohem Risiko multifaktoriell mit dem Hausarzt abklären: Medikamente, Blutdruck im Stehen, Sehen, Wohnung, Füße und Schuhe.'
+    ],
+    ziele: [
+      { t: 'Gehtempo steigern', doku: 'Steigerung der Gehgeschwindigkeit', an: true },
+      { t: 'Sicher aufstehen und gehen', doku: 'Verbesserung von Gleichgewicht und Beinkraft', an: true },
+      { t: 'Stürze vermeiden', doku: 'Sturzprävention', an: true },
+      { t: 'Sturzangst verringern, Wege wieder gehen', doku: 'Reduktion der Sturzangst und Teilhabe', an: false }
+    ],
+    stationen: { deton: ['Einstufung', 'drei Fragen, Gehtempo'], mobi: ['Sicherheit', 'Aufstehen vom Boden'], aktiv: ['Gleichgewicht und Kraft', 'fordernd, progressiv'], berat: ['Heimprogramm und Abklärung', 'Hausarzt bei hohem Risiko'] },
+    strang: {
+      deton: [
+        { t: 'Sturzanamnese mit drei Fragen', info: 'Sturz in 12 Monaten (wie oft, verletzt, allein hoch?), unsicher beim Stehen oder Gehen, Angst zu stürzen', doku: 'Sturzanamnese', ev: 'l', an: false },
+        { t: 'Gehtempo über 4 m', info: 'unter 0,8 m/s auffällig; Änderung 0,05 m/s klein, 0,10 deutlich', doku: 'Messung der Gehgeschwindigkeit', ev: 'l', an: false },
+        { t: 'Five Times Sit to Stand, Tandemstand', info: 'über 15 s: niedrige Beinkraft; Tandem unter 10 s: erhöhtes Risiko', doku: 'Funktionstests Beinkraft und Gleichgewicht', ev: 's', an: false },
+        { t: 'Blutdruck liegend und im Stehen', info: 'nach 1 und 3 min; Abfall weiter an den Hausarzt', doku: 'Orthostase-Test', ev: 'l', an: false }
+      ],
+      mobi: [
+        { t: 'Aufstehen vom Boden üben', info: 'bei Sturz mit langer Liegezeit; mit Stuhl, dann ohne', doku: 'Training Aufstehen vom Boden', ev: 'e', an: true },
+        { t: 'Gangadaptabilität', info: 'Schrittziele, Hindernisse, Tempo- und Richtungswechsel im Flur und draußen', doku: 'Gangtraining mit Hindernissen und Richtungswechseln', ev: 's', an: false }
+      ],
+      aktiv: [
+        { t: 'Gleichgewicht und Funktion', info: 'mindestens 3× pro Woche, insgesamt 3 h, fordernd und progressiv, mindestens 12 Wochen (World Guidelines 1A)', doku: 'Gleichgewichts- und Funktionstraining', ev: 'l', an: true },
+        { t: 'Kraft Beine, nicht unterdosiert', info: '2–3× pro Woche, 6–15 Wiederholungen, Anstrengung 6–8 von 10; mit 15er-Sätzen beginnen (Expertenmeinung)', doku: 'Kräftigung der unteren Extremität', ev: 'e', an: true },
+        { t: 'Otago-Heimprogramm', info: 'Kraft und Gleichgewicht zu Hause, mindestens 3× pro Woche; Sturzrate −32 %', doku: 'Heimprogramm nach Otago', ev: 's', an: false }
+      ],
+      berat: [
+        { t: 'Heimprogramm mit Steigerung', info: 'Übungen an Küchenzeile und Stuhl, fordern und trotzdem gelingen', doku: 'Anleitung zum Heimprogramm', ev: 'l', an: true },
+        { t: 'Hausarzt bei hohem Risiko', info: 'zwei oder mehr Stürze, Verletzung, lange Liegezeit, Synkope-Verdacht, Gebrechlichkeit', doku: 'Empfehlung zur multifaktoriellen Abklärung beim Hausarzt', ev: 'l', an: false },
+        { t: 'Wohnung und Schuhe', info: 'Stolperfallen, Licht nachts, feste Schuhe; Notruf besprechen', doku: 'Beratung zu Wohnumfeld und Schuhwerk', ev: 'l', an: false }
+      ]
+    },
+    vorsicht: [
+      'Kein einzelner Test sagt Stürze gut voraus; Sturzanamnese und Gehtempo tragen die Einstufung.',
+      'Schaumstoffkissen und Wackelbretter sind als eigenständige Sturzprävention nicht belegt; bei Sturzangst können sie verunsichern.',
+      'Reaktive Störreize nur gesichert (Küchenzeile, Gurt, Therapeut dicht dabei).'
+    ],
+    warn: ['Akut neue Gangstörung mit Lähmung, Sprach- oder Sehstörung oder Schwindel → sofort 112; Sturz mit Kopfverletzung unter Blutverdünnern → sofort ärztlich; rasch zunehmende Gangstörung, neue Blasenstörung, Gang plus Gedächtnis plus Inkontinenz (NPH), Bewusstseinsverlust beim Sturz, Frakturverdacht → zeitnah ärztlich.'],
+    aerztlich: [
+      'Bei hohem Sturzrisiko Sturzgeschichte und Medikamente (Schlafmittel, Psychopharmaka, Blutdrucksenker) schriftlich an den Hausarzt.',
+      'Verordnung: R26.0–.2 und R29.6 stehen ab 70 Jahren auf der KBV-Diagnoseliste (Zuordnung im Original prüfen).'
+    ],
+    quellen: [
+      { k: 'Q689', t: 'World Guidelines for Falls Prevention 2022' }, { k: 'Q284', t: 'Cochrane Sherrington 2019' }, { k: 'Q690', t: 'Sherrington 2020' },
+      { k: 'Q693', t: 'Otago, Thomas 2010' }, { k: 'Q697', t: 'Perera 2006' }, { k: 'Q721', t: 'Fragala 2019 (Expertenkonsens)' }
+    ]
+  },
+  {
     id: 'K-IM01', karte: 'IM01', icd: ['J44'], titel: 'COPD', kurzTitel: 'COPD',
     dokuDiagnose: 'COPD', bereich: 'Innere', status: 'fachlich geprüft 27.11.2026', geprueft: true,
     stichworte: ['copd', 'chronisch obstruktive lungenerkrankung', 'lungenemphysem', 'emphysem', 'raucherlunge', 'lungensport'],
