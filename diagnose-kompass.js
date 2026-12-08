@@ -30,7 +30,7 @@
     return (icdListe.c = out);
   }
   /* Zusätzliche Verordnungscodes und Stichworte für vorhandene Einträge (08.12.2026, v299).
-     Nur Zuordnung, keine Inhalte. Codes ohne passenden Eintrag (z. B. R52, G71, G91, M62, Z98.8) bleiben bewusst frei; R26 und R29.6 seit 08.12.2026 über K-NE12.
+     Nur Zuordnung, keine Inhalte. Codes ohne passenden Eintrag (z. B. R52, M62, Z98.8) bleiben bewusst frei; R26 und R29.6 seit 08.12.2026 über K-NE12, G91.2 über K-NE13, G71 über K-NE14.
      Schlüssel mit „=“ gelten nur genau, sonst auch für alle Untercodes. Mehrere Einträge = Weiche, die Neurologie entscheidet. */
   var DK_ZUSATZ = {
     'M54.4': ['K-WS02', 'K-WS01'], 'M54.3': ['K-WS02'], 'M54.8': ['K-WS01'], 'M54.9': ['K-WS01'],

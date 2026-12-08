@@ -944,49 +944,58 @@ window.DK_DATEN.push(
   },
   {
     id: 'K-NE04', karte: 'NE04', icd: ['G62', 'G63'], titel: 'Polyneuropathie', kurzTitel: 'Polyneuropathie',
-    dokuDiagnose: 'Polyneuropathie', bereich: 'Neurologie', status: 'fachlich geprüft 27.11.2026', geprueft: true,
-    stichworte: ['polyneuropathie', 'pnp', 'diabetische polyneuropathie', 'cipn', 'taube füße', 'gangunsicherheit'],
-    untertitel: 'Inhalte aus der Wissenskarte NE04 (geprüft 22.11.2026), nach Vorgehen sortiert',
+    dokuDiagnose: 'Polyneuropathie', bereich: 'Neurologie', status: 'Entwurf, fachlich prüfen (vertieft 08.12.2026, vorher geprüft 27.11.2026)', geprueft: false,
+    stichworte: ['polyneuropathie', 'pnp', 'diabetische polyneuropathie', 'dpn', 'cipn', 'taube füße', 'gangunsicherheit', 'diabetischer fuß', 'small fiber'],
+    untertitel: 'Inhalte aus der Wissenskarte NE04 (vertieft 08.12.2026), nach Vorgehen sortiert',
     abriss: [
-      'Schädigung vieler peripherer Nerven, häufigste Ursachen sind Diabetes und Alkohol.',
-      'Strumpfförmige Sensibilitätsstörung, Brennen, Gangunsicherheit besonders im Dunkeln, später Schwäche; das Sturzrisiko ist hoch.',
-      'Kern ist gesichertes Gleichgewichtstraining mit sensorischen Herausforderungen: bei diabetischer PNP TUG −1 bis −1,7 s und Berg +2, weniger Stürze sind nicht belegt.',
-      'Während einer Chemotherapie senkt sensomotorisches Training die CIPN (30 % statt 71 %).'
+      'Meist distal-symmetrisch durch Diabetes oder Chemotherapie; atypisch (asymmetrisch, schnell, motorisch, vegetativ) heißt neurologisch abklären.',
+      'Monofilament und Stimmgabel eher zum Bestätigen, ein normaler Achillessehnenreflex eher zum Ausschließen; Kombination statt Einzeltest.',
+      'Mehrkomponententraining (Gleichgewicht, Kraft, Gang) bringt Timed Up and Go −2,0 s und Berg +2,4; klassisches Gleichgewichtstraining allein ohne Effekt, weniger Stürze nicht belegt.',
+      'Während Chemotherapie senkt sensomotorisches Training die CIPN (30 % statt 71 %). Füße in jeder Einheit ansehen, nie barfuß üben.'
     ],
     ziele: [
-      { t: 'Sicher gehen', doku: 'Verbesserung der Gangsicherheit', an: true },
+      { t: 'Sicher stehen und gehen', doku: 'Verbesserung von Gleichgewicht und Gangsicherheit', an: true },
       { t: 'Stürze vermeiden', doku: 'Sturzprävention', an: true },
+      { t: 'Füße schützen', doku: 'Vermeidung von Fußläsionen', an: true },
       { t: 'Schmerz lindern', doku: 'Schmerzlinderung', an: false }
     ],
-    stationen: { deton: ['Schmerzlinderung', 'TENS'], mobi: ['Gleichgewicht', 'sensorisch fordern'], aktiv: ['Kraft und Ausdauer', 'Unterschenkel, Hüfte'], berat: ['Sturzprävention und Fußschutz', 'Wohnung, Schuhe'] },
+    stationen: { deton: ['Befund und Fußrisiko', 'Monofilament, Stimmgabel'], mobi: ['Gleichgewicht und Gang', 'sensorisch fordern'], aktiv: ['Kraft und Schritte', 'Beine, Fuß, Alltag'], berat: ['Fußschutz und Sturz', 'nie barfuß, Licht nachts'] },
     strang: {
       deton: [
-        { t: 'TENS bei schmerzhafter diabetischer PNP', info: 'SMD −1,67 in einer Netzwerk-Metaanalyse', doku: 'TENS', ev: 's', an: false }
+        { t: 'Monofilament, Stimmgabel, Achillessehnenreflex', info: 'Monofilament Sensitivität 0,53, Spezifität 0,88; Rydel-Seiffer Großzehe ab 71 J. unter 3/8 vermindert', doku: 'Sensibilitätsprüfung (Monofilament, Vibration, Reflexe)', ev: 's', an: false },
+        { t: 'Füße und Schuhe inspizieren', info: 'Druckstellen, Rötung, warmer geschwollener Fuß (Charcot); IWGDF-Risikostufe', doku: 'Inspektion von Füßen und Schuhwerk', ev: 'l', an: true },
+        { t: 'TENS bei schmerzhafter PNP', info: 'nur ergänzend; Effekt aus kleinen Studien auffällig groß, in keiner Leitlinie empfohlen', doku: 'TENS', ev: 'u', an: false }
       ],
       mobi: [
-        { t: 'Gleichgewichtstraining', info: 'Augen zu, weiche Unterlage, gesichert; 3× pro Woche über Monate', doku: 'Gleichgewichtstraining mit sensorischen Anforderungen', ev: 's', an: true },
-        { t: 'Gehen auf unterschiedlichen Untergründen', info: 'gesichert', doku: 'Gangschulung auf wechselnden Untergründen', ev: 'e', an: false },
-        { t: 'Sensomotorik während Chemotherapie', info: '2× pro Woche 15–30 min', doku: 'sensomotorisches Training', ev: 's', an: false }
+        { t: 'Gleichgewicht mit sensorischer Herausforderung', info: 'Augen zu, weicher Untergrund, Kopfdrehung, Doppelaufgabe; 3 × 20–30 s je Übung (Expertenmeinung), gesichert', doku: 'Gleichgewichtstraining mit sensorischen Anforderungen', ev: 'e', an: true },
+        { t: 'Sensomotorik während Chemotherapie', info: '2× pro Woche 15–30 min, 4 Übungen × 3 × 20 s, 40 s Pause, Untergrund steigern', doku: 'sensomotorisches Training', ev: 's', an: false },
+        { t: 'Gangtraining', info: 'wechselnde Untergründe, Tempo, Richtung', doku: 'Gangschulung auf wechselnden Untergründen', ev: 's', an: false }
       ],
       aktiv: [
-        { t: 'Kraft Unterschenkel und Hüfte', info: '2× pro Woche', doku: 'Kräftigung von Unterschenkel- und Hüftmuskulatur', ev: 'e', an: true },
-        { t: 'Ausdauer', info: 'z. B. Gehen', doku: 'Ausdauertraining', ev: 'e', an: false }
+        { t: 'Mehrkomponententraining', info: 'Gleichgewicht, Beinkraft, Gang kombiniert, 2–3× pro Woche, 8–12 Wochen, danach weiter', doku: 'Mehrkomponententraining (Gleichgewicht, Kraft, Gang)', ev: 's', an: true },
+        { t: 'Kraft Beine und Hüfte', info: '2–3 Sätze × 8–15, Anstrengung 6–8 von 10 (Expertenmeinung)', doku: 'Kräftigung der unteren Extremität', ev: 'e', an: false },
+        { t: 'Fuß- und Sprunggelenkübungen', info: '8–12 Wochen bei Risikostufe 1–2; nicht bei Druckstelle oder Ulkus', doku: 'Fuß- und Sprunggelenkübungen', ev: 'l', an: false },
+        { t: 'Mehr gehen', info: '+1000 Schritte pro Tag, höchstens 10 % pro Woche steigern', doku: 'Steigerung der Gehaktivität', ev: 'l', an: false }
       ],
       berat: [
-        { t: 'Sturzprävention und Wohnraum', info: 'Licht in der Nacht, Stolperfallen', doku: 'Sturzprävention und Wohnraumberatung', ev: 'e', an: true },
-        { t: 'Fußpflege und Schuhe', info: 'Fußschulung und passende Schuhe, Füße regelmäßig ansehen', doku: 'Beratung zu Fußpflege und Schuhversorgung', ev: 'l', an: true }
+        { t: 'Fußpflege und Schuhe', info: 'täglich ansehen, nie barfuß oder in Socken, passende Schuhe', doku: 'Beratung zu Fußpflege und Schuhversorgung', ev: 'l', an: true },
+        { t: 'Sturzprävention und Wohnraum', info: 'Licht nachts, Stolperfallen; Schwindel durch Pregabalin, Gabapentin, Amitriptylin erfragen', doku: 'Sturzprävention und Wohnraumberatung', ev: 'e', an: false }
       ]
     },
     vorsicht: [
-      'Gleichgewichtstraining immer gesichert, das Sturzrisiko ist hoch.',
-      'Weniger Stürze durch Training sind nicht belegt.',
-      'Füße inspizieren, besonders bei Diabetes.'
+      'Weniger Stürze durch Training sind nicht belegt (ein kleiner RCT).',
+      'Keine belastenden Fußübungen bei Druckstelle oder Ulkus, kein Fußtraining beim akuten Charcot-Fuß.',
+      'Bei Insulin oder Sulfonylharnstoffen nach Spritzzeit und Mahlzeit fragen, Traubenzucker bereithalten.'
     ],
-    warn: ['Asymmetrisch, Beginn nicht an den Füßen, Lähmung im Vordergrund, schneller Beginn, vegetative Störungen → neurologisch; aufsteigende Lähmung mit Atemnot → Notruf; Fußwunde oder warmer geschwollener Fuß bei Diabetes → am selben Tag ärztlich.'],
-    aerztlich: ['Ursachenbehandlung ärztlich.'],
+    warn: ['Rasch aufsteigende Schwäche mit Atemnot oder Schluckstörung → sofort 112; aufsteigende Schwäche über Tage → am selben Tag neurologische Klinik; warmer geschwollener Fuß oder neue Wunde → sofort entlasten, am selben Tag ärztlich; asymmetrisch, nicht distal, motorisch, schnell, vegetativ → zeitnah neurologisch.'],
+    aerztlich: [
+      'Ursache unklar: an den Hausarzt zurückmelden (B12 unter Metformin, Schilddrüse, Alkohol).',
+      'Verordnung: Diagnosegruppe PN; G62/G63 stehen nicht auf der KBV-Diagnoseliste, CIDP (G61.8) und GBS (G61.0) schon.'
+    ],
     quellen: [
-      { k: 'Q32', t: 'AWMF S1 Diagnostik bei Polyneuropathien 030-067' }, { k: 'Q339', t: 'Callaghan 2015 JAMA' }, { k: 'Q340', t: 'STOP 2024 JAMA Intern Med' },
-      { k: 'Q341', t: 'Streckmann 2022 Metaanalyse' }, { k: 'Q342', t: 'IWGDF 2023 Prävention' }, { k: 'Q343', t: 'NMA TENS 2025' }
+      { k: 'Q32', t: 'AWMF S1 Diagnostik bei Polyneuropathien 030-067' }, { k: 'Q342', t: 'IWGDF 2023 Prävention' }, { k: 'Q339', t: 'Callaghan 2015 JAMA' },
+      { k: 'Q771', t: 'Wang 2017 Monofilament' }, { k: 'Q776', t: 'Gong 2026 Netzwerk-Metaanalyse' }, { k: 'Q778', t: 'de Oliveira Lima 2021 Stürze' },
+      { k: 'Q340', t: 'STOP 2024 JAMA Intern Med' }, { k: 'Q343', t: 'Tseng 2025 NMA TENS' }
     ]
   },
   {
@@ -1401,6 +1410,108 @@ window.DK_DATEN.push(
     quellen: [
       { k: 'Q689', t: 'World Guidelines for Falls Prevention 2022' }, { k: 'Q284', t: 'Cochrane Sherrington 2019' }, { k: 'Q690', t: 'Sherrington 2020' },
       { k: 'Q693', t: 'Otago, Thomas 2010' }, { k: 'Q697', t: 'Perera 2006' }, { k: 'Q721', t: 'Fragala 2019 (Expertenkonsens)' }
+    ]
+  },
+  {
+    id: 'K-NE13', karte: 'NE13', icd: ['G91.2'], titel: 'Normaldruckhydrozephalus', kurzTitel: 'NPH',
+    dokuDiagnose: 'Normaldruckhydrozephalus', bereich: 'Neurologie', status: 'Entwurf, fachlich prüfen (08.12.2026)', geprueft: false,
+    stichworte: ['normaldruckhydrozephalus', 'nph', 'inph', 'hydrozephalus', 'shunt', 'tap-test', 'liquorpunktion', 'hakim'],
+    untertitel: 'Inhalte aus der Wissenskarte NE13 (Entwurf 08.12.2026), nach Vorgehen sortiert',
+    abriss: [
+      'Gangstörung ist bei 94–100 % das erste und führende Zeichen; Gedächtnis- und Blasenstörung kommen dazu.',
+      'Beim Tap-Test misst die Physio vorher, nach 2–4 h und nach 24 h; ab 20 % schnellerem Maximaltempo spricht es für den Shunt. Ein negativer Test schließt den Nutzen nicht aus.',
+      'Der Shunt verbessert das Gehtempo nachweislich (Placebo-RCT: +0,21 m/s, Stürze 24,5 % gegen 46 %).',
+      'Nach Shunt: dynamisches Gang- und Gleichgewichtstraining; ein Sturz mit Kopfanprall ist hier auch ein Blutungsrisiko.'
+    ],
+    ziele: [
+      { t: 'Gehtempo steigern', doku: 'Steigerung der Gehgeschwindigkeit', an: true },
+      { t: 'Sicher gehen und drehen', doku: 'Verbesserung von Gangsicherheit und Drehbewegungen', an: true },
+      { t: 'Stürze vermeiden', doku: 'Sturzprävention', an: true },
+      { t: 'Verlauf messen', doku: 'Verlaufskontrolle der Gangparameter', an: false }
+    ],
+    stationen: { deton: ['Messen', 'Tap-Test-Protokoll'], mobi: ['Gang', 'Tempo, Richtung, Drehen'], aktiv: ['Gleichgewicht und Kraft', 'dynamisch, fordernd'], berat: ['Sturz und Shunt', 'Warnzeichen, Ventilausweis'] },
+    strang: {
+      deton: [
+        { t: 'Messprotokoll Tap-Test', info: 'vorher, nach 2–4 h und 24 h: 10-Meter-Gehtest maximal (3 Durchgänge), Timed Up and Go mit Video, Schritte für 180°; gleiche Bedingungen', doku: 'Ganganalyse vor und nach Liquorentnahme', ev: 'l', an: false },
+        { t: 'Gehen mit Doppelaufgabe', info: 'Serie −3; erkannte in einer Kohorte zusätzliche Responder', doku: 'Gangprüfung unter Doppelaufgabe', ev: 's', an: false }
+      ],
+      mobi: [
+        { t: 'Tempowechsel, Achter gehen, Kopfdrehung', info: 'dynamisches Gangtraining wie im RCT Nikaido 2023', doku: 'Gangtraining mit Tempo- und Richtungswechseln', ev: 's', an: true },
+        { t: 'Drehen in großen Bögen', info: 'Schritte für 180° als Verlaufsmaß', doku: 'Training von Drehbewegungen', ev: 'e', an: false }
+      ],
+      aktiv: [
+        { t: 'Dynamisches Gleichgewicht', info: '1× pro Woche 60 min betreut plus Heimprogramm, 6 Wochen (Functional Gait Assessment und Stürze besser)', doku: 'dynamisches Gleichgewichtstraining', ev: 's', an: true },
+        { t: 'Beinkraft, Aufstehen, Treppe', info: '2–3× pro Woche, 6–15 Wiederholungen (Expertenmeinung)', doku: 'Kräftigung der unteren Extremität', ev: 'e', an: false }
+      ],
+      berat: [
+        { t: 'Sturzprävention nach Shunt', info: 'Sturz mit Kopfanprall: am selben Tag ärztlich, besonders unter Blutverdünnern', doku: 'Beratung zur Sturzprävention', ev: 'e', an: true },
+        { t: 'Ventilausweis und Magnete', info: 'Ventiltyp notieren; keine Magnetfeldtherapie in Ventilnähe', doku: 'Hinweise zum Shuntventil', ev: 'e', an: false }
+      ]
+    },
+    vorsicht: [
+      'Taktgeber (Streifen, Metronom) helfen bei NPH kaum, anders als bei Parkinson.',
+      'Training vor oder statt Shunt ist nicht durch RCTs belegt.',
+      'Tap-Test-Messungen immer im gleichen Flur, mit gleichen Schuhen und gleicher Gehhilfe.'
+    ],
+    warn: ['Nach Shunt: Schläfrigkeit, neue Verwirrtheit, Halbseitenzeichen, Kopfschmerz mit Erbrechen, Fieber mit Nackensteife → sofort 112; Sturz mit Kopfanprall, neuer lageabhängiger Kopfschmerz, Rötung am Shuntverlauf → am selben Tag ärztlich; Gang wird nach anfänglicher Besserung wieder schlechter → in wenigen Tagen Neurochirurgie.'],
+    aerztlich: [
+      'Gangstörung mit Gedächtnis- oder Blasenstörung ohne Diagnose: an NPH denken und ärztlich ansprechen.',
+      'Verordnung: G91.2 ist langfristiger Heilmittelbedarf (Anlage 2, Diagnosegruppe ZN).'
+    ],
+    quellen: [
+      { k: 'Q860', t: 'AWMF S1 NPH 030-063 (abgelaufen)' }, { k: 'Q861', t: 'Japanische iNPH-Leitlinie 2021' }, { k: 'Q863', t: 'PENS, Luciano 2025 NEJM' },
+      { k: 'Q864', t: 'Cochrane Pearce 2024' }, { k: 'Q865', t: 'Aliyar 2026 Tap-Test' }, { k: 'Q873', t: 'Nikaido 2023 RCT' }, { k: 'Q874', t: 'Rydja 2021 RCT' }
+    ]
+  },
+  {
+    id: 'K-NE14', karte: 'NE14', icd: ['G71'], titel: 'Muskeldystrophien und Myopathien', kurzTitel: 'Muskeldystrophie',
+    dokuDiagnose: 'Muskeldystrophie', bereich: 'Neurologie', status: 'Entwurf, fachlich prüfen (08.12.2026)', geprueft: false,
+    stichworte: ['muskeldystrophie', 'myopathie', 'fshd', 'myotone dystrophie', 'curschmann-steinert', 'duchenne', 'becker', 'gliedergürtel', 'lgmd', 'neuromuskulär'],
+    untertitel: 'Inhalte aus der Wissenskarte NE14 (Entwurf 08.12.2026), nach Vorgehen sortiert',
+    abriss: [
+      'Vor Trainingsstart ärztliche Freigabe mit Herzbefund (bei Becker, Duchenne, myotoner Dystrophie und Gliedergürtel mit Herzrisiko kardiologisch).',
+      'Submaximal trainieren: Ausdauer 60–75 % Herzfrequenzreserve, Kraft mit etwa 40 % 1RM beginnen, Borg 4–6 von 10.',
+      'Stoppsignale: dunkler Urin sofort ärztlich, Muskelkater über 24 h heißt nächste Einheit leichter, Borg über 7 mit Herzrasen abbrechen.',
+      'Konkrete Belastungsgrenzen gibt es nur als Konsens für Duchenne und Becker; für andere Formen übertragen.'
+    ],
+    ziele: [
+      { t: 'Gehfähigkeit erhalten', doku: 'Erhalt der Gehfähigkeit', an: true },
+      { t: 'Ausdauer und Fatigue verbessern', doku: 'Verbesserung der Ausdauer, Reduktion der Fatigue', an: true },
+      { t: 'Stürze vermeiden', doku: 'Sturzprävention', an: false },
+      { t: 'Atmung erhalten', doku: 'Erhalt der Atemfunktion', an: false }
+    ],
+    stationen: { deton: ['Freigabe und Befund', 'Herz, Genform'], mobi: ['Beweglichkeit', 'Kontrakturen vorbeugen'], aktiv: ['Submaximal trainieren', 'Ausdauer, Kraft'], berat: ['Energie und Stoppsignale', 'Überlastung erkennen'] },
+    strang: {
+      deton: [
+        { t: 'Genform und Herzbefund erfragen', info: 'EKG oder kardiologische Freigabe vor Trainingsstart; bei FSHD ohne Beschwerden kein Routinescreening', doku: 'Klärung der kardialen Belastbarkeit', ev: 'l', an: true },
+        { t: 'Kraft und Funktion messen', info: 'Handdynamometer oder MRC, Aufstehen vom Stuhl, 6-Minuten-Gehtest (FSHD: 48 m spürbare Änderung)', doku: 'Kraft- und Funktionsbefund', ev: 's', an: false }
+      ],
+      mobi: [
+        { t: 'Dehnen gegen Kontrakturen', info: 'Duchenne: 4–6× pro Woche, Nachtschiene nach Verordnung', doku: 'Kontrakturprophylaxe', ev: 'l', an: false }
+      ],
+      aktiv: [
+        { t: 'Ausdauer submaximal', info: 'Ergometer oder Gehen, 60–75 % Herzfrequenzreserve, 3× pro Woche 30 min, 12–16 Wochen', doku: 'submaximales Ausdauertraining', ev: 's', an: true },
+        { t: 'Kraft moderat', info: 'große Muskelgruppen, Start etwa 40 % 1RM, 6–15 Wiederholungen, 2× pro Woche; kein exzentrisches, hochresistives Training bei Duchenne', doku: 'moderates Krafttraining', ev: 's', an: true },
+        { t: 'Atemmuskeltraining', info: 'myotone Dystrophie: 5× pro Woche, 7 × 2 min', doku: 'Atemmuskeltraining', ev: 's', an: false }
+      ],
+      berat: [
+        { t: 'Stoppsignale besprechen', info: 'dunkler Urin, Muskelkater über 24 h, Herzrasen, Luftnot nach Belastung', doku: 'Aufklärung über Überlastungszeichen', ev: 'l', an: true },
+        { t: 'Energie einteilen, Stürze vorbeugen', info: 'Pausen, feste kurze Einheiten bei Tagesschläfrigkeit', doku: 'Beratung zu Energiemanagement und Sturzprävention', ev: 'e', an: false }
+      ]
+    },
+    vorsicht: [
+      'Nicht bis zur Erschöpfung; Pausen mindestens so lang wie die Belastung, wenn die Erholung schlecht ist.',
+      'Hohe Lasten (bis 80 % 1RM) nur mit Vorsicht: in einer kleinen Studie Abbruch wegen Muskelkater und CK-Anstieg.',
+      'Studienlage klein und meist niedrig; die Grenzen für FSHD, myotone Dystrophie und Gliedergürtel sind übertragen.'
+    ],
+    warn: ['Dunkler, colafarbener Urin nach Belastung, Synkope, Brustschmerz, Herzrasen in Ruhe, akute Atemnot → sofort ärztlich bzw. 112; morgendlicher Kopfschmerz, Atemnot im Liegen, Schluckstörung, rasche Verschlechterung → in Tagen ärztlich; Muskelkater über 24 h → Dosis senken.'],
+    aerztlich: [
+      'Herzbefund vor Trainingsstart klären lassen; bei myotoner Dystrophie jährlich EKG.',
+      'Verordnung: G71.0 ZN/AT, G71.1 PN/AT, G71.2 WS/EX/PN/AT, G71.3 ZN/PN (KBV-Diagnoseliste 2026); Atemtherapie mitverordnen lassen.'
+    ],
+    quellen: [
+      { k: 'Q880', t: 'Cochrane Voet 2019' }, { k: 'Q881', t: 'Birnkrant 2018 Duchenne' }, { k: 'Q883', t: 'Ashizawa 2018 DM1-Konsens' },
+      { k: 'Q884', t: 'AAN 2015 FSHD' }, { k: 'Q751', t: 'Sveen 2008 Becker' }, { k: 'Q753', t: 'Wenninger 2025 Atemtraining' }, { k: 'Q879', t: 'KBV-Diagnoseliste 2026' }
     ]
   },
   {
