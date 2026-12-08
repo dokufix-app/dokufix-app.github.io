@@ -29,10 +29,39 @@
     try { var k = (typeof Gc !== 'undefined' && Gc.kodes) || {}; Object.keys(k).forEach(function (c) { out.push({ code: c, titel: k[c][0] }); }); } catch (e) { }
     return (icdListe.c = out);
   }
-  function eintraege() { return window.DK_DATEN || []; }
+  /* Zusätzliche Verordnungscodes und Stichworte für vorhandene Einträge (08.12.2026, v299).
+     Nur Zuordnung, keine Inhalte. Codes ohne passenden Eintrag (z. B. R26, R29, R52, G71, G91, M62, Z98.8) bleiben bewusst frei.
+     Schlüssel mit „=“ gelten nur genau, sonst auch für alle Untercodes. Mehrere Einträge = Weiche, die Neurologie entscheidet. */
+  var DK_ZUSATZ = {
+    'M54.4': ['K-WS02', 'K-WS01'], 'M54.3': ['K-WS02'], 'M54.8': ['K-WS01'], 'M54.9': ['K-WS01'],
+    'M51.2': ['K-WS02', 'K-WS01'], 'M51.3': ['K-WS02', 'K-WS01'], 'M51.9': ['K-WS02'], 'M50': ['K-WS06'],
+    'G55.1': ['K-WS02', 'K-WS06'], 'G55.3': ['K-WS02', 'K-WS06'],
+    'M53.0': ['K-NE11', 'K-WS05'], 'M53.1': ['K-WS06', 'K-WS05'],
+    'M47.2': ['K-WS02', 'K-WS06'], 'M47.8': ['K-WS01', 'K-WS05'], 'M47.9': ['K-WS01', 'K-WS05'], 'M42.1': ['K-WS01', 'K-WS05'],
+    'M48.0=': ['K-WS03'], 'M48.07': ['K-WS03'], 'Z96.6=': ['K-HU02', 'K-KN02'],
+    'G81': ['K-NE01'], 'K07.6': ['K-KI01']
+  };
+  var DK_STICH = {
+    'K-WS01': ['lumbalgie', 'lws syndrom', 'lumbalsyndrom', 'lumbago'],
+    'K-WS05': ['zervikalsyndrom', 'cervikalsyndrom', 'zervicalsyndrom', 'zervikalneuralgie', 'zervicalneuralgie', 'cervicalneuralgie', 'hws syndrom'],
+    'K-EB01': ['epicondylitis humeri radialis', 'epicondylitis radialis', 'epikondylitis radialis'],
+    'K-EB02': ['epicondylitis humeri ulnaris', 'epicondylitis ulnaris'],
+    'K-NE01': ['hemiparese', 'hemiplegie']
+  };
+  function eintraege() {
+    var L = window.DK_DATEN || [];
+    if (!eintraege.ok && L.length) { eintraege.ok = 1; L.forEach(function (e) { var z = DK_STICH[e.id]; if (z) e.stichworte = (e.stichworte || []).concat(z.filter(function (w) { return (e.stichworte || []).indexOf(w) < 0; })); }); }
+    return L;
+  }
   function eintragFuerCode(code) {
-    var c = String(code || '').toUpperCase();
-    return eintraege().filter(function (e) { return (e.icd || []).some(function (x) { return c === x || c.indexOf(x + '.') === 0 || (x.length === 3 && c.indexOf(x) === 0); }); });
+    var c = String(code || '').toUpperCase(), L = eintraege();
+    var raus = L.filter(function (e) { return (e.icd || []).some(function (x) { return c === x || c.indexOf(x + '.') === 0 || (x.length === 3 && c.indexOf(x) === 0); }); });
+    Object.keys(DK_ZUSATZ).forEach(function (k) {
+      var genau = k.slice(-1) === '=', kk = genau ? k.slice(0, -1) : k;
+      if (genau ? c !== kk : c.indexOf(kk) !== 0) return;
+      DK_ZUSATZ[k].forEach(function (id) { var e = L.find(function (x) { return x.id === id; }); if (e && raus.indexOf(e) < 0) raus.push(e); });
+    });
+    return raus;
   }
   function karteFuerCode(code) {
     var c = String(code || '').toUpperCase();
@@ -48,6 +77,7 @@
       var hit = (e.icd || []).some(function (x) { return norm(x).indexOf(n) === 0; }) || norm(e.titel).indexOf(n) >= 0 || (e.stichworte || []).some(function (w) { return norm(w).indexOf(n) >= 0; });
       if (hit) dazu({ schluessel: 'e:' + e.id, art: 'kompass', code: e.icd[0], titel: e.titel, id: e.id, punkte: 9 });
     });
+    if (istCode && n.length >= 3) eintragFuerCode(n.toUpperCase()).forEach(function (e) { dazu({ schluessel: 'e:' + e.id, art: 'kompass', code: e.icd[0], titel: e.titel, id: e.id, punkte: 8 }); });
     var ersetzt = {}; eintraege().forEach(function (e) { if (e.karte) ersetzt[e.karte] = 1; });
     karten().forEach(function (k) {
       if (ersetzt[k.id]) return;
