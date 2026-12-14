@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<script src="vendor/qr/qrcode.js"></script><script src="dienst-paket.js"></script><script src="werkzeug-bilder.js"></script><script src="hausaufgaben.js"></script><script src="diagnose-kompass-daten.js"></script><script src="diagnose-kompass.js"></script><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; connect-src 'self' blob: data:">
+<script src="vendor/qr/qrcode.js"></script><script src="dienst-paket.js"></script><script src="werkzeug-bilder.js"></script><script src="hausaufgaben.js"></script><script src="diagnose-kompass-daten.js"></script><script src="diagnose-kompass.js"></script><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; connect-src 'self' blob: data: https://huggingface.co https://*.hf.co https://*.huggingface.co">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <style id="tresor-css">
@@ -977,7 +977,8 @@ html.tp-offen,html.tp-offen body{overflow:hidden}
    Rückgaben über Callbacks: zwischen(text), teil(text), status(text, art), pegel(0..1), fertig() */
 (function (root) {
   'use strict';
-  var TF_URL = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1';
+  // v310: Code lokal aus vendor/ wie in diktat.html (jsdelivr sperrt die CSP seit v150, das Diktat hing dann bei „Wird umgewandelt“)
+  var TF_URL = new URL('vendor/transformers/transformers.min.js', location.href).href, TF_WASM = new URL('vendor/transformers/', location.href).href;
   var MODELLE = { klein: 'onnx-community/whisper-base', gut: 'onnx-community/whisper-small' };
 
   function liveVerfuegbar() { return !!(root.SpeechRecognition || root.webkitSpeechRecognition); }
@@ -986,11 +987,11 @@ html.tp-offen,html.tp-offen body{overflow:hidden}
   function mikroVerfuegbar() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
 
   /* ---------- Whisper im Hintergrund ---------- */
-  var worker = null, wartend = {}, wid = 0, modellGeladen = null, ladeVersprechen = null;
+  var worker = null, wartend = {}, wid = 0, modellGeladen = null, ladeVersprechen = null, ladeModell = null, ladeStatus = function () { };
   function workerCode() {
     return [
       "import { pipeline, env } from '" + TF_URL + "';",
-      "env.allowLocalModels = false;",
+      "env.allowLocalModels = false;", "env.backends.onnx.wasm.wasmPaths = '" + TF_WASM + "';",
       "let asr = null, aktuell = null;",
       "self.onmessage = async (ev) => {",
       "  const m = ev.data;",
@@ -1018,25 +1019,36 @@ html.tp-offen,html.tp-offen body{overflow:hidden}
       worker = new Worker(URL.createObjectURL(new Blob([workerCode()], { type: 'text/javascript' })), { type: 'module' });
       worker.onmessage = function (ev) {
         var d = ev.data;
-        if (d.typ === 'fortschritt') { Object.keys(wartend).forEach(function (k) { if (wartend[k].fort) wartend[k].fort(d.p); }); return; }
-        var w = wartend[d.id]; if (!w) return; delete wartend[d.id];
+        if (d.typ === 'fortschritt') { Object.keys(wartend).forEach(function (k) { if (wartend[k].wecken) wartend[k].wecken(); if (wartend[k].fort) wartend[k].fort(d.p); }); return; }
+        var w = wartend[d.id]; if (!w) return; delete wartend[d.id]; clearTimeout(w.t);
         d.ok ? w.ok(d) : w.nein(new Error(d.fehler));
       };
-      worker.onerror = function (e) { Object.keys(wartend).forEach(function (k) { wartend[k].nein(new Error(e.message || 'Hintergrund-Prozess fehlgeschlagen')); delete wartend[k]; }); };
+      worker.onerror = function (e) { Object.keys(wartend).forEach(function (k) { clearTimeout(wartend[k].t); wartend[k].nein(new Error(e.message || 'Hintergrund-Prozess fehlgeschlagen')); delete wartend[k]; }); };
     }
-    return new Promise(function (ok, nein) { var id = ++wid; wartend[id] = { ok: ok, nein: nein, fort: beiFortschritt }; msg.id = id; worker.postMessage(msg, msg.audio ? [msg.audio.buffer] : []); });
+    // Wächter (v310): Kommt vom Hintergrund-Prozess zu lange gar nichts, Fehler zeigen statt ewig warten.
+    // Laden: 60 s ohne jedes Lebenszeichen, Erkennen: 3 min je Stück.
+    var frist = msg.typ === 'erkennen' ? 180000 : 60000;
+    return new Promise(function (ok, nein) {
+      var id = ++wid, w = { ok: ok, nein: nein, fort: beiFortschritt };
+      w.wecken = function () { clearTimeout(w.t); w.t = setTimeout(function () { if (!wartend[id]) return; var f = new Error('zeitueberschreitung-' + msg.typ); try { worker.terminate(); } catch (e) { } worker = null; Object.keys(wartend).forEach(function (k) { clearTimeout(wartend[k].t); wartend[k].nein(f); delete wartend[k]; }); ladeModell = null; }, frist); };
+      wartend[id] = w; w.wecken(); msg.id = id; worker.postMessage(msg, msg.audio ? [msg.audio.buffer] : []);
+    });
   }
   function modellLaden(groesse, status) {
     var modell = MODELLE[groesse] || MODELLE.gut;
     if (modellGeladen === modell) return Promise.resolve();
+    ladeStatus = status; status('Sprachmodell wird vorbereitet …', 'laden');
+    // Läuft das Laden schon (während der Aufnahme gestartet), nicht ein zweites Mal laden, nur den Stand zeigen
+    if (ladeModell === modell && ladeVersprechen) return ladeVersprechen;
     var dateien = {};
+    ladeModell = modell;
     ladeVersprechen = sende({ typ: 'laden', modell: modell }, function (p) {
       if (p.status === 'progress' && p.total) {
         dateien[p.file] = [p.loaded, p.total];
         var l = 0, t = 0; Object.keys(dateien).forEach(function (k) { l += dateien[k][0]; t += dateien[k][1]; });
-        status('Sprachmodell wird geladen · ' + Math.round(l / 1048576) + ' von ' + Math.round(t / 1048576) + ' MB', 'laden');
+        ladeStatus('Sprachmodell wird geladen · ' + Math.round(l / 1048576) + ' von ' + Math.round(t / 1048576) + ' MB', 'laden');
       }
-    }).then(function () { modellGeladen = modell; });
+    }).then(function () { modellGeladen = modell; ladeModell = null; }, function (e) { ladeModell = null; throw e; });
     return ladeVersprechen;
   }
 
@@ -1044,7 +1056,11 @@ html.tp-offen,html.tp-offen body{overflow:hidden}
   function nach16k(arrayBuffer) {
     var AC = root.AudioContext || root.webkitAudioContext;
     var ctx = new AC();
-    return new Promise(function (ok, nein) { ctx.decodeAudioData(arrayBuffer, ok, nein); }).then(function (buf) {
+    return new Promise(function (ok, nein) {
+      var t = setTimeout(function () { nein(new Error('zeitueberschreitung-umwandeln')); }, 30000);
+      var p = ctx.decodeAudioData(arrayBuffer, function (b) { clearTimeout(t); ok(b); }, function (e) { clearTimeout(t); nein(e || new Error('decode')); });
+      if (p && p.catch) p.catch(function () { /* über nein gemeldet */ });
+    }).then(function (buf) {
       ctx.close && ctx.close();
       var laenge = Math.ceil(buf.duration * 16000);
       var off = new (root.OfflineAudioContext || root.webkitOfflineAudioContext)(1, laenge, 16000);
@@ -1185,6 +1201,9 @@ html.tp-offen,html.tp-offen body{overflow:hidden}
   function modellFehler(e) {
     var t = String(e && e.message || e);
     try { console.error('Diktat-Fehler:', t); } catch (x) { /* egal */ }
+    if (/zeitueberschreitung-umwandeln/.test(t)) return 'Die Aufnahme ließ sich nicht umwandeln. Bitte noch einmal aufnehmen.';
+    if (/zeitueberschreitung-laden/.test(t)) return 'Sprachmodell antwortet nicht. Internet prüfen und noch einmal versuchen (einmalig nötig, danach geht es offline).';
+    if (/zeitueberschreitung-erkennen/.test(t)) return 'Erkennung dauert zu lange. Bitte kürzer diktieren oder noch einmal versuchen.';
     if (/fetch|network|load|import|Failed|CSP|Content Security/i.test(t)) return 'Sprachmodell konnte nicht geladen werden. Im Testartefakt sperrt claude.ai den Download, in der App klappt es.';
     if (/decode|EncodingError/i.test(t)) return 'Diese Audiodatei kann der Browser nicht lesen.';
     return 'Erkennung fehlgeschlagen: ' + t;
