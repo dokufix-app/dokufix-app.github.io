@@ -193,6 +193,7 @@
     ['nervengleiten-fibularis', 'Nervengleiten Fibularis', 'Ferse auf dem Hocker, Sitz', 'fuss knie ruecken', 'sitz', 'ohne', 'Aufrecht sitzen, die Ferse auf einem Hocker, das Knie gestreckt. Den Fuß nach unten strecken und nach innen drehen, dabei nach oben schauen. Dann den Fuß zu sich ziehen und das Kinn zur Brust nehmen. Ruhig im Wechsel, ohne Kribbeln oder Schmerz.'],
     ['nervengleiten-femoralis-seitlage', 'Nervengleiten Femoralis in Seitlage', 'Matte', 'hue knie ruecken', 'liegen', 'ohne', 'Auf der gesunden Seite liegen, das untere Bein angezogen. Das obere Knie beugen, den Fuß mit der Hand halten und den Oberschenkel etwas nach hinten führen, dabei den Kopf in den Nacken legen. Dann das Knie locker strecken und das Kinn zur Brust nehmen. Ruhig im Wechsel, ohne Kribbeln oder Schmerz.'],
     ['nervengleiten-femoralis-stand', 'Nervengleiten Femoralis im Stand', 'Hand an der Wand', 'hue knie ruecken', 'stand', 'ohne', 'Aufrecht stehen, eine Hand an der Wand. Ein Knie beugen, die Ferse zum Po führen und den Fuß mit der Hand halten, dabei den Kopf in den Nacken legen. Dann den Fuß loslassen, das Bein locker abstellen und das Kinn zur Brust nehmen. Ruhig im Wechsel, ohne Kribbeln oder Schmerz.'],
+    ['hueftabduktion-wand-kissen', 'Hüfte ans Kissen, Knie heben', 'seitlich an der Wand, Kissen', 'hue gg', 'stand', 'ohne', 'Seitlich an die Wand stellen, ein Kissen zwischen Hüfte und Wand. Die Hüfte drückt die ganze Zeit ins Kissen. Das wandnahe Knie anheben und langsam wieder absetzen. Das äußere Bein bleibt gestreckt und trägt, das Becken bleibt waagerecht. Danach Seite wechseln.'],
   ];
   const KAT = K.map(([id, n, z, r, p, h, t]) => ({ id, n, z, r: r.split(' '), p, h, t }));
   const BY = Object.fromEntries(KAT.map((x) => [x.id, x]));
@@ -213,7 +214,7 @@
   const HM = [['ohne', 'ohne'], ['band', 'Band'], ['ball', 'Ball'], ['hantel', 'Hantel'], ['stab', 'Stab']];
   const SER = [1, 2, 3], WDH = [8, 10, 12, 15, 20];
   const VOR = {
-    hue: ['bruecke', 'seitlage-abspreizen', 'bein-abspreizen', 'aufstehen-stuhl', 'muschel-loopband', 'hueftstreckung-stand'],
+    hue: ['bruecke', 'seitlage-abspreizen', 'bein-abspreizen', 'hueftabduktion-wand-kissen', 'aufstehen-stuhl', 'muschel-loopband', 'hueftstreckung-stand'],
     knie: ['kniestreckung-sitz', 'quadrizeps-rolle', 'mini-kniebeuge', 'stufe-hoch', 'fersenschub', 'kniestreckung-band', 'wandsitz'],
     fuss: ['zehenstand', 'einbeinstand', 'fusswippe', 'wadendehnung-wand', 'sprunggelenk-band', 'kurzfuss'],
     ruecken: ['becken-kippen', 'knie-brust', 'katzenbuckel', 'offenes-buch', 'bws-ball', 'hochdruecken-bauchlage'],
@@ -306,7 +307,7 @@
     'bruecke': 'hext', 'bruecke-einbeinig': 'hext', 'seitlage-abspreizen': 'habd', 'muschel-loopband': 'habd sar', 'bauchlage-hueftstreckung': 'hext',
     'fersenschub': 'kflex hflex', 'quadrizeps-rolle': 'kext', 'gestrecktes-bein-heben': 'hflex kext', 'bein-gleiten': 'habd', 'aufstehen-stuhl': 'kext hext',
     'kniestreckung-sitz': 'kext', 'kniebeugung-sitz': 'kflex', 'abduktion-sitz-loopband': 'habd', 'adduktion-ball': 'hadd', 'bein-abspreizen': 'habd',
-    'knieheben-fuss-hoch': 'hflex', 'ferse-zum-po': 'kflex', 'hueftstreckung-stand': 'hext', 'seitschritte-loopband': 'habd', 'mini-kniebeuge': 'kext hext',
+    'knieheben-fuss-hoch': 'hflex', 'ferse-zum-po': 'kflex', 'hueftstreckung-stand': 'hext', 'seitschritte-loopband': 'habd', 'hueftabduktion-wand-kissen': 'habd gg', 'mini-kniebeuge': 'kext hext',
     'stufe-hoch': 'kext hext', 'stufe-abwaerts': 'kext', 'einbeinstand': 'gg habd', 'vierfuessler-diagonal': 'hext rumpf', 'wandsitz': 'kext',
     'kniestreckung-band': 'kext', 'ausfallschritt': 'kext hext', 'tandemstand': 'gg', 'einbeinstand-kissen': 'gg habd', 'gewichtsverlagerung': 'gg habd',
     'seitwaerts-gehen': 'habd gg', 'seitstuetz-knie': 'habd rumpf', 'zehenstand': 'wade', 'wadenheben-exzentrisch': 'wade', 'fersenheben-sitz': 'wade',
