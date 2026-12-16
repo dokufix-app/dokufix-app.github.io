@@ -8526,7 +8526,7 @@ function WDH_ein(r){let x=r&&r.wiederholung,n=0;if(!x||typeof x!=="object")retur
  for(let e of Array.isArray(x.log)?x.log:[]){if(!e||!e.d||!e.id)continue;let k=sch(e);if(!K.has(k)){L.push(e);K.add(k)}}
  L.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);localStorage.setItem("df-wdh-log",JSON.stringify(L));return n}
 function E0(e,n=new Date){let t=Ja();return{format:M0,version:1,exportiert:n.toISOString(),stand:(()=>{try{return window.DFS?.lesen()}catch{return void 0}})(),patienten:structuredClone(e.patienten),...t.length?{uebungsFundus:t}:{},uebungsKat:UK_lesen(),diagnosenEigene:DG_eigene(),...(()=>{let d=DP_lesen(),o={};for(let k of Object.keys(d)){if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||!Array.isArray(d[k]?.eintraege))continue;let{vorher:_v,...r}=d[k];o[k]=r}return Object.keys(o).length?{dienstplan:o}:{}})(),...(window.HB?.sicherung?.()??{}),...(window.ST?.sicherung?.()??{}),...WDH_sich()}}var A0=(e=new Date)=>{let n=(t)=>String(t).padStart(2,"0");return`${e.getFullYear()}-${n(e.getMonth()+1)}-${n(e.getDate())} ${n(e.getHours())}-${n(e.getMinutes())} Sicherung Doku-Fix.json`},Y1=(e)=>{let n=e;return!!n&&typeof n==="object"&&typeof n.id==="string"&&typeof n.name==="string"&&!!n.erstbefund&&typeof n.erstbefund==="object"&&Array.isArray(n.erstbefund.stellen)};function T0(e,n){let t={neu:0,vorhanden:0,defekt:0},i;try{i=JSON.parse(e)}catch{return{ok:!1,fehler:"Das ist keine Sicherungsdatei (Text nicht lesbar).",...t}}let r=i;if(!r||typeof r!=="object"||r.format!==M0||!Array.isArray(r.patienten))return{ok:!1,fehler:"Das ist keine Doku-Fix-Sicherung.",...t};let a=structuredClone(n),SI=r.stand&&typeof r.stand==="object"?r.stand:{p:{},dp:{}},SL=window.DFS?.lesen?.()??{p:{},dp:{}},neuS={p:{},dp:{}},l=new Map(a.patienten.map((k)=>[k.id,k])),s=0,o=0,h=0,g=[],akt=0,eNeu=0;for(let k of r.patienten){if(!Y1(k)){h++;continue}let L=l.get(k.id);if(!L){l.set(k.id,k),g.push(k),s++;if(SI.p?.[k.id])neuS.p[k.id]=SI.p[k.id];continue}o++;if(!window.DFS)continue;let si=SI.p?.[k.id]||"",sl=SL.p?.[k.id]||"",m=window.DFS.misch(L,k,si,sl);if(m.geaendert){for(let x of Object.keys(L))delete L[x];Object.assign(L,m.P);akt++;eNeu+=m.eNeu;let st=si>sl?si:sl;if(st)neuS.p[k.id]=st}}if(a.patienten.push(...g),Ec(a),Array.isArray(r.uebungsFundus))r.uebungsFundus.filter((k)=>typeof k==="string").reduce(yu,Ja());if(r.uebungsKat&&typeof r.uebungsKat==="object")UK_merge(r.uebungsKat);if(Array.isArray(r.diagnosenEigene)){let d0=DG_eigene();for(let x of r.diagnosenEigene)if(typeof x==="string"&&!d0.includes(x))d0.push(x);DG_setzeEigene(d0)}let dpT=0,dpA=0;if(r.dienstplan&&typeof r.dienstplan==="object"){let d1=DP_lesen();for(let[k,v]of Object.entries(r.dienstplan)){if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||!Array.isArray(v?.eintraege))continue;if(d1[k]){let si=SI.dp?.[k]||"",sl=SL.dp?.[k]||"";if(si&&si>sl&&JSON.stringify(d1[k].eintraege)!==JSON.stringify(v.eintraege)){d1[k]={...v,datum:k,zuletzt:null};dpA++;neuS.dp[k]=si}continue}d1[k]={...v,datum:k,zuletzt:null};dpT++;if(SI.dp?.[k])neuS.dp[k]=SI.dp[k]}if(dpT||dpA){try{window.DFS?.dpRuhe()}catch{}DP_schreiben(d1)}}try{window.HB?.einspielen?.(r)}catch{}try{window.ST?.einspielen?.(r)}catch{}let wdhN=0;try{wdhN=WDH_ein(r)}catch{}return{ok:!0,wdh:wdhN,neu:s,vorhanden:o,defekt:h,zustand:a,dpTage:dpT,akt,eNeu,dpAkt:dpA,stand:neuS}}var B0="doku-fix-letzte-sicherung",X1=()=>{try{return TRESOR.getItem(B0)??""}catch{return""}},ev=(e)=>{try{TRESOR.setItem(B0,e)}catch{}},nv=(e)=>new Date(e).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});var MH_IC={tdb:f("svg",{viewBox:"0 0 24 24",width:20,height:20,fill:"none",stroke:"currentColor",strokeWidth:"1.9",strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true",children:[u("path",{d:"M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"}),u("path",{d:"M7.5 14h9"})]}),vd:f("svg",{viewBox:"0 0 24 24",width:20,height:20,fill:"none",stroke:"currentColor",strokeWidth:"1.9",strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true",children:[u("path",{d:"M4 19V5M4 19h16"}),u("path",{d:"M7 15l4-4 3 3 5-6"})]}),tx:f("svg",{viewBox:"0 0 24 24",width:20,height:20,fill:"none",stroke:"currentColor",strokeWidth:"1.9",strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true",children:[u("path",{d:"M9 18h6M10 21h4"}),u("path",{d:"M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"})]}),dp:f("svg",{viewBox:"0 0 24 24",width:20,height:20,fill:"none",stroke:"currentColor",strokeWidth:"1.9",strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true",children:[u("rect",{x:"3.5",y:"5",width:"17",height:"15.5",rx:"2.5"}),u("path",{d:"M3.5 10h17M8 3v4M16 3v4"})]}),si:f("svg",{viewBox:"0 0 24 24",width:20,height:20,fill:"none",stroke:"currentColor",strokeWidth:"1.9",strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true",children:[u("path",{d:"M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"}),u("path",{d:"M9 12l2 2 4-4"})]})},MH_kopf=(ic,titel,sub)=>[u("span",{className:"mh-ic mh-"+ic,children:MH_IC[ic]}),f("span",{className:"mh-txt",children:[u("b",{children:titel}),u("small",{children:sub})]})];
-MH_IC.tb=f("svg",{viewBox:"0 0 24 24",width:20,height:20,fill:"none",stroke:"currentColor",strokeWidth:"1.9",strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true",children:[u("path",{d:"M7 3h7l4 4v14H7z"}),u("path",{d:"M14 3v4h4"}),u("path",{d:"M10 12h5M10 15.5h5M10 19h3"})]});MH_IC.ds=f("svg",{viewBox:"0 0 24 24",width:20,height:20,fill:"none",stroke:"currentColor",strokeWidth:"1.9",strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true",children:[u("circle",{cx:"12",cy:"12",r:"8"}),u("path",{d:"M12 4a8 8 0 0 0 0 16z",fill:"currentColor"})]});
+MH_IC.tb=f("svg",{viewBox:"0 0 24 24",width:20,height:20,fill:"none",stroke:"currentColor",strokeWidth:"1.9",strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true",children:[u("path",{d:"M7 3h7l4 4v14H7z"}),u("path",{d:"M14 3v4h4"}),u("path",{d:"M10 12h5M10 15.5h5M10 19h3"})]});MH_IC.of=f("svg",{viewBox:"0 0 24 24",width:20,height:20,fill:"none",stroke:"currentColor",strokeWidth:"1.9",strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true",children:[u("path",{d:"M9 5H6.5A1.5 1.5 0 0 0 5 6.5v13A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-13A1.5 1.5 0 0 0 17.5 5H15"}),u("rect",{x:"9",y:"3.5",width:"6",height:"3",rx:"1"}),u("path",{d:"M8.5 12h7M8.5 16h4"})]});MH_IC.nz=f("svg",{viewBox:"0 0 24 24",width:20,height:20,fill:"none",stroke:"currentColor",strokeWidth:"1.9",strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true",children:[u("path",{d:"M4.5 17.5a7.5 7.5 0 1 1 15 0"}),u("path",{d:"M12 17.5l3.8-4.6"}),u("path",{d:"M4 20.5h16"})]});MH_IC.ds=f("svg",{viewBox:"0 0 24 24",width:20,height:20,fill:"none",stroke:"currentColor",strokeWidth:"1.9",strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true",children:[u("circle",{cx:"12",cy:"12",r:"8"}),u("path",{d:"M12 4a8 8 0 0 0 0 16z",fill:"currentColor"})]});
 function WW_Darstellung(){let[m,setM]=H(WW_modus());let sub=m==="hell"?"Praxis-Farben, hell":m==="dunkel"?"Praxis-Farben, dunkel":"Wie beim Gerät, hell oder dunkel";return f("section",{className:"mehr-block mehr-klapp-block ww-ds",children:[f("div",{className:"ww-ds-kopf",children:MH_kopf("ds","Darstellung",sub)}),u("div",{className:"pw-seg ww-ds-seg",role:"tablist","aria-label":"Darstellung",children:[["hell","Hell"],["dunkel","Dunkel"],["auto","Automatisch"]].map(([k,t0])=>u("button",{type:"button",role:"tab","aria-selected":m===k,onClick:()=>{WW_setzeModus(k);setM(k)},children:t0},k))})]})}
 
 var DF_KRYPTO={b64:(u)=>{let s="";u=new Uint8Array(u);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)},ub:(t)=>Uint8Array.from(atob(t),(c)=>c.charCodeAt(0)),
@@ -9723,7 +9723,7 @@ MH_Neu = ({ z, mutiere, wz }) => {
   let haIc = f("svg", { viewBox: "0 0 24 24", width: 20, height: 20, fill: "none", stroke: "currentColor", strokeWidth: "1.9", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: [u("path", { d: "M3 11l9-7 9 7" }), u("path", { d: "M5 10v10h14V10" }), u("path", { d: "M10 20v-6h4v6" })] });
   let Z = (o) => window.TRESOR?.dienst && (o.id === "si" || o.id === "dx") ? null : u(MH_Zeile, { ...o, an: sel === o.id, klick: () => waehle(o.id) });
   let heute = [];
-  if (offen.length) heute.push(Z({ id: "offen", ic: "vd", titel: "Doku offen", chip: offen.length }));
+  if (offen.length) heute.push(Z({ id: "offen", ic: "of", titel: "Doku offen", chip: offen.length }));
   if (berichte.length) heute.push(Z({ id: "bericht", ic: "tb", titel: "Bericht fällig", chip: berichte.length }));
   { let awM = (() => { try { return window.AW?.faellig() } catch { return null } })(); if (awM) heute.push(u(MH_Zeile, { id: "aw", ic: "vd", icEl: f("svg", { viewBox: "0 0 24 24", width: 20, height: 20, fill: "none", stroke: "currentColor", strokeWidth: "1.9", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: [u("path", { d: "M4 20h16" }), u("path", { d: "M7 16v-5" }), u("path", { d: "M12 16V7" }), u("path", { d: "M17 16v-8" })] }), titel: "Monatsauswertung", chip: awM, an: !1, klick: () => window.AW?.vollbild(null, { zurueck: "Mehr", oeffnen: (id) => mutiere((Q) => { let P = Q.patienten.find((x) => x.id === id); if (!P) return; Q.zurueck = { tab: "mehr" }; if (P.art === "nurVerlauf") { Q.tab = "kurz"; Q.aktivKurz = P.id } else { Q.aktiv = P.id; Q.tab = "verlauf" } }) }) })); }
   if (erinnern && sicherFaellig && !window.TRESOR?.dienst) heute.push(Z({ id: "si", ic: "si", titel: "Sicherung", chip: letzt ? `vor ${alter} T.` : "nie" }));
@@ -9735,18 +9735,18 @@ MH_Neu = ({ z, mutiere, wz }) => {
       Z({ id: "tx", ic: "tx", titel: "Gelernte Vorschläge", rechts: txN || "leer" }), Z({ id: "dpk", ic: "dp", titel: "Dienst-Paket", rechts: window.TRESOR?.dienst ? "Plan, Patienten, zurück" : "QR fürs Dienst-iPad" })] }),
     u("h4", { children: "App" }), f("div", { className: "mh2-gruppe", children: [
       Z({ id: "ds", ic: "ds", titel: "Darstellung", rechts: dsName }),
-      Z({ id: "nz", ic: "ds", titel: "Nutzung", rechts: nzT }),
+      Z({ id: "nz", ic: "nz", titel: "Nutzung", rechts: nzT }),
       Z({ id: "si", ic: "si", titel: "Sicherung", rechts: letzt ? nv(letzt).slice(0, 10) : "", chip: letzt ? null : "nie" })] }),
     u("p", { className: "mh2-fuss", children: `Doku-Fix ${DF_VERSION}` })] });
   let oeffneP = (P, ziel) => mutiere((Q) => { Q.zurueck = { tab: "mehr" }; if (P.art === "nurVerlauf") { Q.tab = "kurz"; Q.aktivKurz = P.id } else { Q.aktiv = P.id; Q.tab = ziel } });
   let R = {
-    offen: () => f(J, { children: [MH_Kopf("vd", "Doku offen", "Patienten aus dem heutigen Dienstplan ohne fertige Doku"),
+    offen: () => f(J, { children: [MH_Kopf("of", "Doku offen", "Patienten aus dem heutigen Dienstplan ohne fertige Doku"),
       ...offen.map((o) => { let P = z.patienten.find((x) => DP_schluessel(x.name) === DP_schluessel(o.name) && !x.abgeschlossen) ?? z.patienten.find((x) => DP_schluessel(x.name) === DP_schluessel(o.name)); return u(MH_Opt, { titel: o.name, sub: o.zeit, children: P && u("button", { type: "button", className: "mh2-knopf zwei", onClick: () => oeffneP(P, "verlauf"), children: "Öffnen" }) }, o.name + o.zeit) }),
       u("button", { type: "button", className: "mh2-knopf", style: { marginTop: 12 }, onClick: () => mutiere((Q) => { Q.tab = "dienst" }), children: "Zum Dienstplan" }),
       u("button", { type: "button", className: "mh2-knopf zwei", style: { marginTop: 8 }, onClick: () => mutiere((Q) => { Q.tab = "dienst"; Q.abschluss = dt() }), children: "Feierabend-Abschluss" })] }),
     fk: () => f(J, { children: [MH_Kopf("fk", "Fahrtkosten/Hausbesuche", "Touren aus dem Dienstplan, km und Betrag je Monat", fkIc),
       u("div", { className: "hbm", ref: (el) => { if (el) try { window.HB?.mehrPanel(el) } catch (er) { console.warn(er) } } }, "mh-hbm")] }),
-    nz: () => f(J, { children: [MH_Kopf("ds", "Nutzung", "Nur Zahlen, keine Namen und keine Texte. Bleibt auf dem Gerät."),
+    nz: () => f(J, { children: [MH_Kopf("nz", "Nutzung", "Nur Zahlen, keine Namen und keine Texte. Bleibt auf dem Gerät."),
       u("div", { className: "nzm", ref: (el) => { if (el) try { window.NZ?.panel(el) } catch (er) { console.warn(er) } } }, "mh-nzm")] }),
     st: () => f(J, { children: [MH_Kopf("st", "Stunden", "Arbeitszeit aus dem Dienstplan, Plus/Minus und Urlaub", stIc),
       u("div", { className: "stm", ref: (el) => { if (el) try { window.ST?.panel(el) } catch (er) { console.warn(er) } } })] }),
@@ -9797,7 +9797,7 @@ MH_Neu = ({ z, mutiere, wz }) => {
   };
   if (wz) {
     let oben = () => { try { window.scrollTo({ top: 0 }); document.querySelector("main")?.scrollTo?.({ top: 0 }) } catch { } };
-    if (sel && R[sel]) return f("div", { className: "schritt mh2 eng wz", children: [u("button", { type: "button", className: "mh2-zur", onClick: () => { setSel(null); oben() }, children: "‹ Werkzeuge" }), f("div", { className: "mh2-det", children: R[sel]() })] });
+    if (sel && R[sel]) return f("div", { className: "schritt mh2 eng wz", children: [u("button", { type: "button", className: "mh2-zur", onClick: () => { setSel(null); oben() }, children: [u("svg", { viewBox: "0 0 24 24", width: 22, height: 22, fill: "none", stroke: "currentColor", strokeWidth: "2.4", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: u("path", { d: "M15 5l-7 7 7 7" }) }), "Werkzeuge"] }), f("div", { className: "mh2-det", children: R[sel]() })] });
     let K = [
       { id: "tb", ic: "tb", titel: "Therapiebericht", sub: berichte.length ? `${berichte.length} fällig` : "Formular ausfüllen, als JPEG oder PDF", klick: () => WW_tbOeffnen({ zurueck: "Werkzeuge" }) },
       window.HA && { id: "ha", ic: "ha", icEl: haIc, titel: "Hausaufgaben", sub: `${window.HA.anzahl} Übungen, Blatt drucken oder teilen`, klick: (ev) => window.HA.vollbild(ev && ev.currentTarget) },
@@ -9810,7 +9810,7 @@ MH_Neu = ({ z, mutiere, wz }) => {
     ].filter(Boolean);
     return u("div", { className: "schritt wz-seite", children: u("div", { className: "wz-raster", children: K.map((k) => f("button", { type: "button", className: "wz-k", onClick: k.klick ?? (() => { setSel(k.id); oben() }), children: [f("span", { className: "wz-t", children: [u("b", { children: k.titel }), u("small", { children: k.sub })] }), u("span", { className: "wz-bild mh-" + k.ic, "aria-hidden": "true", children: window.WZ_BILD?.[k.id] ? u("img", { src: window.WZ_BILD[k.id], alt: "" }) : k.icEl ?? MH_IC[k.ic] })] }, k.id)) }) });
   }
-  let rechts = sel && R[sel] ? f("div", { className: "mh2-det", children: [eng && u("button", { type: "button", className: "mh2-zur", onClick: () => setSel(null), children: "‹ Mehr" }), R[sel]()] }) : null;
+  let rechts = sel && R[sel] ? f("div", { className: "mh2-det", children: [eng && u("button", { type: "button", className: "mh2-zur", onClick: () => setSel(null), children: [u("svg", { viewBox: "0 0 24 24", width: 22, height: 22, fill: "none", stroke: "currentColor", strokeWidth: "2.4", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: u("path", { d: "M15 5l-7 7 7 7" }) }), "Mehr"] }), R[sel]()] }) : null;
   if (eng) return u("div", { className: "schritt mh2 eng", children: rechts ?? links });
   return f("div", { className: "schritt mh2", children: [links, rechts] });
 },
@@ -10895,5 +10895,42 @@ html:root[data-theme="dark"] .tb-faellig{background:#0f0f0f;border-color:#3a3a3a
   });
 })();
 </script>
+<style id="hm-feinschliff">
+/* Hallmark · Feinschliff 17.12.2026 · redesign: polish · scope: app · brand: Doku-Fix (Outfit, Tape-Grün, Limette) bleibt
+   critique: Zurück-Knöpfe sitzen einheitlich, doppelte Titel weg, Etiketten ohne Versalien, Kurzbefund-Kopf geordnet, Mehr-Icons eindeutig
+   waive 10a .flieger (left/top): Brunos Auswahl-Flug, gewollt und erprobt · waive 48: 676 Farbwerte außerhalb der Tokens, Umbau wäre ein eigenes Projekt */
+:root{--mh-of:#B86200;--mh-nz:#5E5CE6}
+html[data-theme="dark"]{--mh-of:#FFA94D;--mh-nz:#9A98FF}
+.mh-of{--f:var(--mh-of)}.mh-nz{--f:var(--mh-nz)}
+/* Zurück zu Patienten/Dienstplan: nicht mehr am linken Rand kleben */
+.links>.zb-knopf{align-self:flex-start;margin:6px 0 -10px 10px}
+/* Werkzeug offen: kein zweiter Titel „Werkzeuge“ über dem Werkzeug, Zurück wie überall */
+.links:has(>main>.mh2>.mh2-zur)>header{display:none}
+.links:has(>main>.mh2>.mh2-zur)>main{padding-top:calc(env(safe-area-inset-top) + 8px)}
+.mh2-zur{display:inline-flex;align-items:center;gap:2px;min-height:44px;margin:0 0 4px -6px;padding:0 10px 0 0;font-weight:500;border-radius:10px}
+.mh2-zur:active{opacity:.55}
+.mh2-zur:focus-visible{outline:2px solid var(--tape);outline-offset:2px}
+/* Kurzbefund: Titel und „Ausführlich“ in einer Zeile, Hinweis darunter */
+.kb-kopf{flex-wrap:wrap;align-items:center;row-gap:0}
+.kb-kopf>p.hinweis{order:3;flex:1 1 100%;margin:0 0 12px}
+/* Kurzbefund nutzt die Auswahl-Leiste oben nicht: leer keine 46 px Lücke */
+.links:has(>main>.schritt.kb)>.chips:empty{min-height:0;height:0;padding-block:0;overflow:hidden}
+/* Mehr › Sicherung: kein Kasten im Kasten */
+.mh2-sich>details.aufklapp{border:0;background:none;padding:0;margin:0}
+/* Haken im Kurzbefund: im Dunkeln dunkler Haken auf Limette statt Weiß auf Limette */
+html[data-theme="dark"] .kb-haken.ok{color:#1a1a1a}
+/* Haken in Auswahl-Knöpfen mit Abstand („Erstmals aufgetreten ✓“) */
+.wahl>span[aria-hidden="true"]:last-child:not(:first-child){margin-left:.35em}
+/* Schalter: Knopf gleitet per transform statt per right */
+.mh2-tog:after{transition:transform .2s}
+.mh2-tog.aus:after{right:3px;transform:translateX(-20px)}
+@media (prefers-reduced-motion:reduce){.mh2-tog:after{transition:none}}
+/* Etiketten in normaler Schreibung statt gesperrter Versalien */
+.mh2-liste h4,.mh2-det h5,.nzm h5,.mt .mt-anl h4,.wi-karte h3,.normbox-titel,.vergleich b,.sn-kopf,.px-feld>span,.ebu-diag small,.ebu-text p.kopf,.td-pos-lab,.td-kw-lab,.td-block-titel,.pk-ober,.st-zahlen small,.st-drei small,#hb-ov h3,.hb-zahl small,#hb-export small,.hb-edit .hb-sp-dat label,.hbm-zahlen small,.hbm-lab,.bv-unter,.sv-gr-k,.kdp-inhalt .kb-unter,.wk-grid .wi-tr-t small,.tp-diag small,.hb-tag small{text-transform:none;letter-spacing:0;font-variant-caps:normal}
+.mh2-liste h4,.mh2-det h5,.nzm h5,#hb-ov h3,.kdp-inhalt .kb-unter,.bv-unter,.ebu-text p.kopf,.wi-karte h3,.mt .mt-anl h4{font-size:.875rem;font-weight:600}
+.st-zahlen small,.st-drei small,.hb-zahl small,#hb-export small,.hbm-zahlen small,.hbm-lab,.td-pos-lab,.td-kw-lab,.td-block-titel,.hb-edit .hb-sp-dat label{font-size:.8125rem;font-weight:600}
+.dp-neu,.td-neu{text-transform:none;letter-spacing:0}
+.dp-laeuft .dp-haupt::before{text-transform:none;letter-spacing:0;font-size:.8125rem}
+</style>
 </body>
 </html>

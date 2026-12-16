@@ -798,7 +798,7 @@ ${frei.length ? `<div class="hy-chips"><span>Vorlage dazu</span>${alleV.map((t) 
     const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const v = document.createElement('div');
     v.className = 'hv'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', 'Hausaufgaben');
-    v.innerHTML = `<div class="hv-kopf"><button type="button" class="hv-zu" aria-label="Zurück zu Mehr">${IC.zurueck}<span>Mehr</span></button></div><div class="hv-inhalt"><div class="hv-titel"><span class="hv-ic">${IC.haus}</span><div><h2>Hausaufgaben</h2><p>Übungsprogramm mit Bildern, Blatt drucken oder teilen</p></div></div><div class="hv-panel"></div></div>`;
+    v.innerHTML = `<div class="hv-kopf"><button type="button" class="hv-zu" aria-label="Zurück zu Werkzeuge">${IC.zurueck}<span>Werkzeuge</span></button></div><div class="hv-inhalt"><div class="hv-titel"><span class="hv-ic">${IC.haus}</span><div><h2>Hausaufgaben</h2><p>Übungsprogramm mit Bildern, Blatt drucken oder teilen</p></div></div><div class="hv-panel"></div></div>`;
     document.body.appendChild(v);
     const alt = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden';
     panel(v.querySelector('.hv-panel'));
