@@ -246,7 +246,7 @@
   // Kleiner Clip (Start → Ende → Start, 4 s) für die Kacheln im Fenster „Übung hinzufügen“
   const clip = (id) => window.HA_CLIP?.[id] || `heimuebungen/clip-${id}.mp4`;
   // Echte Bewegungsvideos (16:9, stumm, Schleife) ersetzen in der Detailansicht das Start/Ende-Paar
-  const VIDEO = new Set(['hueftabduktion-wand-kissen']);
+  const VIDEO = new Set(['abduktion-sitz-loopband', 'adduktion-ball', 'aufstehen-stuhl', 'bauchlage-hueftstreckung', 'bein-abspreizen', 'bein-gleiten', 'bruecke', 'bruecke-einbeinig', 'einbeinstand', 'ferse-zum-po', 'fersenschub', 'fersenstand', 'gestrecktes-bein-heben', 'hueftabduktion-wand-kissen', 'hueftstreckung-stand', 'kniebeugung-sitz', 'knieheben-fuss-hoch', 'kniestreckung-sitz', 'mini-kniebeuge', 'muschel-loopband', 'pendeln', 'quadrizeps-rolle', 'seitlage-abspreizen', 'seitschritte-loopband', 'stufe-abwaerts', 'stufe-hoch', 'wadendehnung-wand', 'zehenstand']);
   const videoFig = (id) => `<figure class="hv-fig"><video autoplay muted loop playsinline preload="auto" poster="${bild(id, 'start')}" src="${window.HA_VIDEO?.[id] || `heimuebungen/video-${id}.mp4`}" aria-label="Bewegungsablauf"></video><figcaption>Bewegung</figcaption></figure>`;
   const clipKachel = (id) => `<div class="ha-paar hc"><video muted loop playsinline preload="auto" poster="${bild(id, 'start')}" src="${clip(id)}" aria-hidden="true"></video></div>`;
   const paarZwei = (id) => `<div class="ha-paar"><img src="${bild(id, 'start')}" alt="" loading="lazy"><img src="${bild(id, 'ende')}" alt="" loading="lazy"></div>`;
