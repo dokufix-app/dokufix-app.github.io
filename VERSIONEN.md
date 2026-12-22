@@ -8,6 +8,7 @@ Neue Versionen kommen oben dazu.
 
 | Version | Datum | Commit | Was sich geändert hat |
 |---|---|---|---|
+| v328 | 22.12.2026 | e486da1 | Hausaufgaben: zwei neue Rumpfübungen mit Start- und Endbild, „Dead Bug mit Ball“ (Reihe Rumpf vorn) und „Schultertippen im Stütz“ (Reihen Rumpf vorn und Stützkraft). Texte und Schwierigkeit Entwurf, fachlich prüfen. |
 | v327 | 22.12.2026 | 24103b2 | Dienstplan: Kachel „Kompass“ in der aufgeklappten Patientenkarte. Öffnet den Diagnose-Kompass mit Diagnose und Seite aus dem Befund, bei mehreren passenden Einträgen mit Umschalter, ohne Treffer mit der Suche. |
 | v326 | 22.12.2026 | faa86a8 | Diagnose-Kompass: neuer Eintrag „Myalgie und myofaszialer Schmerz“ (M79.1, auch mit fünfter Stelle M79.10 bis M79.19) mit Zielen, Behandlung, Warnzeichen und Kurztext. Grundlage ist die neue Karte SZ02 in Physio-Know. Entwurf, fachlich prüfen. |
 | v325 | 22.12.2026 | 808e3be | Neue Hausaufgabe „Blick halten auf dem Kissen“ gegen Schwindel: Stand auf dem Kissen neben der Küchenzeile, Blick auf den Punkt halten und den Kopf dabei drehen. Mit Start- und Endbild, Clip in der Kachel und Bewegungsvideo in der Detailansicht (Muse Video 2.0). Steht in der Reihe „Schwindel“ und in der Vorlage „Schwindel“. Stufe Aufbau. Entwurf, fachlich prüfen. |
