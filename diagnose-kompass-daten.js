@@ -1516,9 +1516,9 @@ window.DK_DATEN.push(
   },
   {
     id: 'K-SZ02', karte: 'SZ02', icd: ['M79.1'], titel: 'Myalgie und myofaszialer Schmerz', kurzTitel: 'Myalgie',
-    dokuDiagnose: 'Myalgie', bereich: 'Schmerz', status: 'Entwurf, fachlich prüfen (22.12.2026)', geprueft: false,
+    dokuDiagnose: 'Myalgie', bereich: 'Schmerz', status: 'fachlich geprüft 22.12.2026', geprueft: true,
     stichworte: ['myalgie', 'muskelschmerz', 'myofaszial', 'triggerpunkt', 'hartspann', 'myogelose', 'verspannung', 'muskelkater'],
-    untertitel: 'Inhalte aus der Wissenskarte SZ02 (Entwurf 22.12.2026), nach Vorgehen sortiert',
+    untertitel: 'Inhalte aus der Wissenskarte SZ02 (geprüft 22.12.2026), nach Vorgehen sortiert',
     abriss: [
       'M79.1 heißt nur Muskelschmerz, eine Ursache steht nicht im Code. Zuerst das Muster klären: nach Belastung, regional oder am ganzen Körper.',
       'Regional: Druck auf den Muskel löst den bekannten Schmerz aus, Sensibilität, Reflexe und Kraft sind unauffällig. Triggerpunkte tasten zwei Untersucher nur mäßig übereinstimmend (Kappa 0,45).',
