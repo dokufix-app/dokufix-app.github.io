@@ -305,10 +305,13 @@
     return L.filter((x) => x.ids.length);
   })();
   // Reihe einer Übung im Programm: die, aus der sie gewählt wurde (x.rh), sonst die erste passende
+  // Nur bewusst auswählbar, nie als Tausch angeboten (braucht eine geübte Begleitperson)
+  const KEIN_TAUSCH = new Set(['stoss-abfangen']);
   const reiheVon = (x) => {
-    const gut = (R) => R && !R.o && R.ids.length > 1 && R.ids.includes(x.id);
+    if (KEIN_TAUSCH.has(x.id)) return null;
+    const gut = (R) => R && !R.o && R.ids.length > 1 && R.ids.includes(x.id), frei = (R) => R && { ...R, ids: R.ids.filter((id) => !KEIN_TAUSCH.has(id)) };
     const m = x.rh && reihen(String(x.rh).split('|')[0]).find((R) => R.k === x.rh);
-    return gut(m) ? m : (BY[x.id]?.r ?? []).flatMap(reihen).find(gut) ?? null;
+    return frei(gut(m) ? m : (BY[x.id]?.r ?? []).flatMap(reihen).find(gut)) ?? null;
   };
   const neuX = (id, rh) => ({ id, s: 3, w: 10, ...(rh ? { rh } : {}) });
   // Übung i gegen die nächste leichtere (-1) oder schwerere (1) tauschen, Dosierung und Hinweis bleiben
