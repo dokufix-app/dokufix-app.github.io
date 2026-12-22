@@ -1,11 +1,12 @@
 # Stand Doku-Fix
 
-Zuletzt aktualisiert: 22.12.2026. Live ist v325 vom 22.12.2026.
+Zuletzt aktualisiert: 22.12.2026. Live ist v326 vom 22.12.2026.
 
 ## Zuletzt gemacht
 
 Einzelheiten stehen in `VERSIONEN.md`.
 
+- v326: Diagnose-Kompass mit Eintrag Myalgie (M79.1), Entwurf
 - v325: Hausaufgabe „Blick halten auf dem Kissen“ mit Bewegungsvideo (Entwurf)
 - v324: Krafttest mit Muskelvorschlag nach Krankheitsbild, Nervenwurzel und Schmerzort
 - v310: Diktat im Blatt hängt nicht mehr bei „Wird umgewandelt …“
@@ -16,7 +17,7 @@ Einzelheiten stehen in `VERSIONEN.md`.
 
 ## Offen
 
-- [ ] Fachlich prüfen (laut `VERSIONEN.md` noch Entwurf): Muskelvorschlag im Krafttest (v324), Nervengleiten (v308, v309), Endoprothese mit Beuge-Ampel (v303), Neuro-Zweig (v301)
+- [ ] Fachlich prüfen (laut `VERSIONEN.md` noch Entwurf): Kompass-Eintrag Myalgie (v326), Muskelvorschlag im Krafttest (v324), Nervengleiten (v308, v309), Endoprothese mit Beuge-Ampel (v303), Neuro-Zweig (v301)
 - [ ] `VERSIONEN.md` ist auf rund 158 KB gewachsen. Ältere Versionen in eine Archivdatei auslagern, damit Claude sie nicht jedes Mal mitliest
 
 ## Entschieden, nicht noch einmal vorschlagen
