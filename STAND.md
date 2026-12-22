@@ -1,11 +1,12 @@
 # Stand Doku-Fix
 
-Zuletzt aktualisiert: 15.12.2026. Live ist v310 vom 14.12.2026.
+Zuletzt aktualisiert: 22.12.2026. Live ist v324 vom 22.12.2026.
 
 ## Zuletzt gemacht
 
 Einzelheiten stehen in `VERSIONEN.md`.
 
+- v324: Krafttest mit Muskelvorschlag nach Krankheitsbild, Nervenwurzel und Schmerzort
 - v310: Diktat im Blatt hängt nicht mehr bei „Wird umgewandelt …“
 - v308 und v309: Nervengleiten für Arm und Bein als Hausaufgaben
 - v307: Dienst-Modus fürs Dienst-iPad, Übergabe per QR-Code
@@ -14,7 +15,7 @@ Einzelheiten stehen in `VERSIONEN.md`.
 
 ## Offen
 
-- [ ] Fachlich prüfen (laut `VERSIONEN.md` noch Entwurf): Nervengleiten (v308, v309), Endoprothese mit Beuge-Ampel (v303), Neuro-Zweig (v301)
+- [ ] Fachlich prüfen (laut `VERSIONEN.md` noch Entwurf): Muskelvorschlag im Krafttest (v324), Nervengleiten (v308, v309), Endoprothese mit Beuge-Ampel (v303), Neuro-Zweig (v301)
 - [ ] `VERSIONEN.md` ist auf rund 158 KB gewachsen. Ältere Versionen in eine Archivdatei auslagern, damit Claude sie nicht jedes Mal mitliest
 
 ## Entschieden, nicht noch einmal vorschlagen
