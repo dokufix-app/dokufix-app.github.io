@@ -42,7 +42,7 @@
     'M53.0': ['K-NE11', 'K-WS05'], 'M53.1': ['K-WS06', 'K-WS05'],
     'M47.2': ['K-WS02', 'K-WS06'], 'M47.8': ['K-WS01', 'K-WS05'], 'M47.9': ['K-WS01', 'K-WS05'], 'M42.1': ['K-WS01', 'K-WS05'],
     'M48.0=': ['K-WS03'], 'M48.07': ['K-WS03'], 'Z96.6=': ['K-HU02', 'K-KN02'],
-    'G81': ['K-NE01'], 'K07.6': ['K-KI01']
+    'G81': ['K-NE01'], 'K07.6': ['K-KI01'], 'M79.1': ['K-SZ02']
   };
   var DK_STICH = {
     'K-WS01': ['lumbalgie', 'lws syndrom', 'lumbalsyndrom', 'lumbago'],

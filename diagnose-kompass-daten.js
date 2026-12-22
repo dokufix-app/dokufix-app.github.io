@@ -1515,6 +1515,60 @@ window.DK_DATEN.push(
     ]
   },
   {
+    id: 'K-SZ02', karte: 'SZ02', icd: ['M79.1'], titel: 'Myalgie und myofaszialer Schmerz', kurzTitel: 'Myalgie',
+    dokuDiagnose: 'Myalgie', bereich: 'Schmerz', status: 'Entwurf, fachlich prüfen (22.12.2026)', geprueft: false,
+    stichworte: ['myalgie', 'muskelschmerz', 'myofaszial', 'triggerpunkt', 'hartspann', 'myogelose', 'verspannung', 'muskelkater'],
+    untertitel: 'Inhalte aus der Wissenskarte SZ02 (Entwurf 22.12.2026), nach Vorgehen sortiert',
+    abriss: [
+      'M79.1 heißt nur Muskelschmerz, eine Ursache steht nicht im Code. Zuerst das Muster klären: nach Belastung, regional oder am ganzen Körper.',
+      'Regional: Druck auf den Muskel löst den bekannten Schmerz aus, Sensibilität, Reflexe und Kraft sind unauffällig. Triggerpunkte tasten zwei Untersucher nur mäßig übereinstimmend (Kappa 0,45).',
+      'Kern ist Krafttraining des schmerzhaften Muskels. Bei Trapezius-Myalgie sank der schlimmste Schmerz in 10 Wochen um 35 von 100 mm (RCT, 48 Frauen).',
+      'Schmerz an vielen Stellen, echte Schwäche oder lange Morgensteifigkeit: erst ärztlich klären.'
+    ],
+    ziele: [
+      { t: 'Schmerz im Alltag senken (NRS)', doku: 'Schmerzreduktion', an: true },
+      { t: 'Muskel belastbarer machen', doku: 'Steigerung der muskulären Belastbarkeit', an: true },
+      { t: 'Arbeiten ohne Beschwerden', doku: 'Belastbarkeit im Arbeitsalltag', an: true },
+      { t: 'Schlafen ohne Beschwerden', doku: 'beschwerdefreier Schlaf', an: false },
+      { t: 'Übungen selbstständig fortführen', doku: 'selbstständiges Heimprogramm', an: false }
+    ],
+    strang: {
+      deton: [
+        { t: 'Druckbehandlung der schmerzhaften Stelle', info: '30–90 s je Stelle, nur als Einstieg; Wirkung auf den Schmerz unsicher', doku: 'manuelle Druckbehandlung der schmerzhaften Muskulatur', ev: 's', an: false },
+        { t: 'Weichteiltechnik der Region', info: 'kurz, danach gleich üben', doku: 'Weichteiltechniken', ev: 'e', an: false }
+      ],
+      mobi: [
+        { t: 'Dehnen des betroffenen Muskels', info: 'mit Kraft kombiniert −2,3 von 10 Punkten, Training insgesamt −1,2 (kein direkter Vergleich)', doku: 'Dehnung der betroffenen Muskulatur', ev: 's', an: true },
+        { t: 'Nachbargelenk aktiv bewegen', info: 'nach Befund, z. B. HWS oder Schulter', doku: 'aktive Mobilisation der angrenzenden Gelenke', ev: 'e', an: false }
+      ],
+      aktiv: [
+        { t: 'Kraft für den schmerzhaften Muskel', info: '3× pro Woche 20 min, 3 × 8–12 RM, 10 Wochen', doku: 'Krafttraining der betroffenen Muskulatur', ev: 's', an: true },
+        { t: 'Nacken und Schulter', info: 'Schulterheben, einarmiges Rudern, Seitheben, umgekehrte Flys, aufrechtes Rudern; 3 davon je Einheit', doku: 'Kräftigung der Nacken- und Schultermuskulatur', ev: 's', an: false },
+        { t: 'Muskelkater: locker weiter bewegen', info: 'hohe Lasten 1–2 Tage zurücknehmen', doku: 'lockere aktive Bewegung', ev: 's', an: false }
+      ],
+      berat: [
+        { t: 'Erklären: empfindlich, nicht kaputt', info: 'weiter bewegen, beim Üben bis etwa 4/10, am nächsten Tag wieder wie vorher', doku: 'Aufklärung und Belastungssteuerung', ev: 'e', an: true },
+        { t: 'Pausen, Abwechslung, Schlaf', info: 'Arbeitsplatz und Tagesrhythmus ansprechen', doku: 'Beratung zu Pausen und Belastungswechsel', ev: 'e', an: false },
+        { t: 'Heimprogramm', info: '2 der 3 Krafteinheiten zu Hause', doku: 'Anleitung Heimprogramm', ev: 'e', an: false }
+      ]
+    },
+    vorsicht: [
+      'Passive Maßnahmen nie als alleinige Behandlung.',
+      'Dry Needling ist kein Kassen-Heilmittel, und die Rechtslage für Physiotherapeuten wird unterschiedlich ausgelegt.',
+      'Statine nie ohne Rücksprache absetzen lassen: Über 90 % der Muskelbeschwerden unter Statin kommen nicht vom Statin.'
+    ],
+    warn: ['Dunkler Urin mit starkem Muskelschmerz, prall gespannter Muskel mit Taubheit, Brustenge oder Atemnot, Sehverlust → sofort 112. Ab 50 neuer Kopfschmerz oder Kieferschmerz beim Kauen, einseitig geschwollene Wade, Fieber → am selben Tag ärztlich. Beide Schultern mit Morgensteifigkeit über 45 min ab 50, Schwäche beim Aufstehen oder Treppensteigen, Schluckstörung, Hautausschlag → in wenigen Tagen ärztlich.'],
+    aerztlich: [
+      'Labor (CK, Entzündungswerte, Schilddrüse) bei Schmerz an vielen Stellen, Schwäche oder Morgensteifigkeit.',
+      'Verordnung: Diagnosegruppe WS oder EX nach Ort, bei chronifiziertem Schmerzsyndrom CS; M79.1 steht nicht auf der KBV-Diagnoseliste 2026.'
+    ],
+    quellen: [
+      { k: 'Q904', t: 'Rathbone 2017 Palpation' }, { k: 'Q917', t: 'Andersen 2008 Krafttraining' }, { k: 'Q919', t: 'Andersen 2014 Dosis' },
+      { k: 'Q915', t: 'Mata Diz 2017 Training' }, { k: 'Q920', t: 'Lu 2022 Druckbehandlung' }, { k: 'Q908', t: 'EULAR 2025 Polymyalgia' },
+      { k: 'Q913', t: 'CTT 2022 Statine' }, { k: 'Q879', t: 'KBV-Diagnoseliste 2026' }
+    ]
+  },
+  {
     id: 'K-IM01', karte: 'IM01', icd: ['J44'], titel: 'COPD', kurzTitel: 'COPD',
     dokuDiagnose: 'COPD', bereich: 'Innere', status: 'fachlich geprüft 27.11.2026', geprueft: true,
     stichworte: ['copd', 'chronisch obstruktive lungenerkrankung', 'lungenemphysem', 'emphysem', 'raucherlunge', 'lungensport'],
