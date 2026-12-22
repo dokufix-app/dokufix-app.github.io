@@ -1,11 +1,12 @@
 # Stand Doku-Fix
 
-Zuletzt aktualisiert: 22.12.2026. Live ist v324 vom 22.12.2026.
+Zuletzt aktualisiert: 22.12.2026. Live ist v325 vom 22.12.2026.
 
 ## Zuletzt gemacht
 
 Einzelheiten stehen in `VERSIONEN.md`.
 
+- v325: Hausaufgabe „Blick halten auf dem Kissen“ mit Bewegungsvideo (Entwurf)
 - v324: Krafttest mit Muskelvorschlag nach Krankheitsbild, Nervenwurzel und Schmerzort
 - v310: Diktat im Blatt hängt nicht mehr bei „Wird umgewandelt …“
 - v308 und v309: Nervengleiten für Arm und Bein als Hausaufgaben
