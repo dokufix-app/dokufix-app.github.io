@@ -15,6 +15,9 @@
   ];
   var SEITEN = [['re', 're.'], ['li', 'li.'], ['bds', 'bds.'], ['', 'ohne']];
 
+  /* Clips zum Zeigen für Patienten, je Wissenskarte: patientenclips/<Karte>-clip.mp4 und .jpg */
+  var CLIPS = { SH01: { titel: 'Schulterschmerz durch Sehnenreizung', info: '54 Sekunden ohne Ton: Beschwerden, Ursache, was hilft' } };
+
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function speicher() { return window.TRESOR || window.localStorage; }
   function lesen(k, d) { try { var v = speicher().getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
@@ -272,6 +275,9 @@
     html += '<div class="dk-spalten"><div class="dk-links">';
     /* Abriss */
     html += '<section class="dk-block dk-rein"><h3>Worum es geht</h3><ul class="dk-abriss">' + E.abriss.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul></section>';
+    /* Clip für Patienten */
+    var clip = CLIPS[E.karte || (E.auto ? E.id.slice(2) : '')], clipId = E.karte || E.id.slice(2);
+    if (clip) html += '<section class="dk-block dk-clip dk-rein"><img src="patientenclips/' + clipId + '-clip.jpg" alt=""><div><h3>Clip für Patienten</h3><p>' + esc(clip.info) + '</p></div><button type="button" class="dk-clip-start">Abspielen</button></section>';
     /* Ziele */
     html += '<section class="dk-block dk-rein"><h3>Ziele</h3><p class="dk-klein">Antippen nimmt das Ziel in den Kurztext.</p><div class="dk-ziele">' +
       E.ziele.map(function (z, i) { return '<button type="button" class="dk-kachel dk-ziel" aria-pressed="' + !!zustand.w.ziele[i] + '" data-z="' + i + '"><span class="dk-box">' + IC.haken + '</span><span>' + esc(z.t) + '</span></button>'; }).join('') + '</div></section>';
@@ -311,8 +317,24 @@
     box.querySelectorAll('[data-seite]').forEach(function (b) { b.onclick = function () { zustand.w.seite = b.dataset.seite; textNeu(); }; });
     box.querySelectorAll('[data-modus]').forEach(function (b) { b.onclick = function () { zustand.w.modus = b.dataset.modus; textNeu(); }; });
     box.querySelectorAll('.dk-wechsel .dk-seg').forEach(function (b) { b.onclick = function () { var E2 = laden(b.dataset.art, b.dataset.art === 'karte' ? b.dataset.id.replace(/^k:/, '') : b.dataset.id); if (E2) { E2.icdHinweis = E2.icdHinweis || E.icdHinweis; zeigen(E2); } }; });
+    if (clip) box.querySelector('.dk-clip').onclick = function () { clipZeigen(clipId, clip); };
     box.querySelector('.dk-kopieren').onclick = kopieren;
     textNeu();
+  }
+
+  /* Als Blob laden: Safari fragt Videos in Teilen an, das kann der Offline-Speicher nicht liefern. */
+  function clipZeigen(id, c) {
+    var o = document.createElement('div'), url = '';
+    o.className = 'dk-film'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', c.titel);
+    o.innerHTML = '<div class="dk-film-kopf"><b>' + esc(c.titel) + '</b><button type="button" class="dk-film-zu" aria-label="Schließen">' + IC.weg + '</button></div><video controls muted autoplay playsinline></video><p class="dk-film-fehler" hidden>Der Clip konnte nicht geladen werden.</p><button type="button" class="dk-film-neu">Noch einmal</button>';
+    var v = o.querySelector('video');
+    function weg() { o.remove(); if (url) URL.revokeObjectURL(url); }
+    o.querySelector('.dk-film-zu').onclick = weg;
+    o.onclick = function (ev) { if (ev.target === o) weg(); };
+    o.querySelector('.dk-film-neu').onclick = function () { v.currentTime = 0; v.play(); };
+    ebene.appendChild(o);
+    fetch('patientenclips/' + id + '-clip.mp4').then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { if (!o.isConnected) return; url = URL.createObjectURL(b); v.src = url; v.play().catch(function () { }); })
+      .catch(function () { v.hidden = true; o.querySelector('.dk-film-neu').hidden = true; o.querySelector('.dk-film-fehler').hidden = false; });
   }
 
   function textNeu() {
@@ -440,6 +462,15 @@ html.dk-offen,html.dk-offen body{overflow:hidden}
 .dk-block h3,.dk-text-kopf h3{font-size:1.25rem;font-weight:800;margin:0 0 10px;display:flex;align-items:center;gap:8px}
 .dk-abriss{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:1rem;line-height:1.45;max-width:68ch}
 .dk-abriss li::marker{color:var(--tape)}
+.dk-clip{display:flex;align-items:center;gap:14px;cursor:pointer}
+.dk-clip img{width:120px;height:80px;object-fit:cover;border-radius:12px;flex:none}
+.dk-clip>div{flex:1;min-width:0}.dk-ebene .dk-clip h3{margin:0 0 3px}.dk-clip p{margin:0;font-size:.9375rem;line-height:1.35;color:var(--schrift2)}
+.dk-clip-start,.dk-film-neu{flex:none;border:0;border-radius:14px;min-height:46px;padding:0 18px;background:var(--ww-fill,#ddf6a2);color:var(--ww-on-fill,#1a1a1a);font:inherit;font-weight:700;cursor:pointer}
+.dk-film{position:absolute;inset:0;z-index:5;background:rgba(12,14,12,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 14px)}
+.dk-film-kopf{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:1180px;color:#fff;font-size:1.0625rem}
+.dk-film-zu{width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center;cursor:pointer}.dk-film-zu svg{width:18px;height:18px}
+.dk-film video{width:100%;max-width:1180px;aspect-ratio:16/9;min-height:0;flex:0 1 auto;border-radius:16px;background:#000}
+.dk-film-fehler{color:#fff}
 .dk-ziele{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px;margin-top:10px}
 .dk-ebene .dk-kachel{display:flex;flex-direction:row;align-items:flex-start;white-space:normal;gap:10px;width:100%;border:1.5px solid var(--linie);background:var(--flaeche);color:var(--schrift);font:inherit;font-size:.9375rem;line-height:1.3;
   text-align:left;padding:11px 12px;border-radius:14px;cursor:pointer;min-height:48px;transition:border-color 160ms ease,background-color 160ms ease,transform 140ms cubic-bezier(.23,1,.32,1)}
@@ -495,7 +526,7 @@ html.dk-offen,html.dk-offen body{overflow:hidden}
 .dk-mitte{text-align:center;margin-top:8px}
 .dk-doku mark{background:#fff3d1;color:#8a5d00;border-radius:4px;padding:0 2px}
 .dk-feld::selection,.dk-doku::selection{background:var(--ww-fill,#ddf6a2);color:#1a1a1a}
-@media (max-width:759px){.dk-h1{font-size:1.75rem}.dk-ebene .dk-titel{font-size:1.4rem}.dk-kopfkarte,.dk-block{padding:16px}.dk-vor{grid-template-columns:64px minmax(0,1fr)}.dk-vor .dk-tag{display:none}}
+@media (max-width:759px){.dk-clip{flex-wrap:wrap}.dk-clip img{width:84px;height:84px}.dk-clip-start{width:100%}.dk-h1{font-size:1.75rem}.dk-ebene .dk-titel{font-size:1.4rem}.dk-kopfkarte,.dk-block{padding:16px}.dk-vor{grid-template-columns:64px minmax(0,1fr)}.dk-vor .dk-tag{display:none}}
 @media (prefers-reduced-motion:reduce){.dk-ebene,.dk-rein{animation:dk-blende 160ms ease both}@keyframes dk-blende{from{opacity:0}to{opacity:1}}.dk-chip:active,.dk-kachel:active,.dk-kopieren:active,.dk-seg:active{transform:none}}
 `;
   var st = document.createElement('style'); st.id = 'dk-css'; st.textContent = css; document.head.appendChild(st);
