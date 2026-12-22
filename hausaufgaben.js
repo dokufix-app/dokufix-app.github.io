@@ -215,22 +215,27 @@
     ['bauchlage-beine-haengen', 'Unterschenkel hängen lassen in Bauchlage', 'Bett, kleines Handtuch', 'knie', 'liegen', 'ohne', 'Bauchlage auf dem Bett, die Knie knapp über der Bettkante, die Unterschenkel hängen frei. Ein kleines Handtuch unter dem Oberschenkel schont die Kniescheibe. Den anderen Fuß über die Ferse legen, als zusätzliches Gewicht. Die Muskeln locker lassen und das Knie von selbst in die Streckung sinken lassen, 3 bis 5 Minuten. Bei Kribbeln im Fuß früher aufhören.'],
     ['bauchlage-knie-strecken', 'Knie strecken in Bauchlage', 'Bett oder Matte', 'knie', 'liegen', 'ohne', 'Bauchlage, die Zehenspitzen sind auf der Unterlage aufgestellt, die Knie liegen auf. Den vorderen Oberschenkel anspannen und das Knie ganz durchdrücken, sodass es von der Unterlage abhebt. 5 Sekunden halten, langsam ablegen. Das Gesäß bleibt locker, kein Hohlkreuz.'],
     ['band-knie-marschieren', 'Knie strecken mit Band, Marschieren', 'schweres Tischbein, Theraband', 'knie gg', 'stand', 'band', 'Das Band hinter sich tief an einem schweren Tischbein befestigen, die Schlaufe liegt vorn um das Standbein knapp unter dem Knie. So weit nach vorn gehen, dass das Band leicht spannt. Das Standbein bleibt ganz durchgestreckt. Das andere Knie im Wechsel bis Hüfthöhe heben und wieder absetzen, wie beim Marschieren auf der Stelle. Das Standknie nicht in die Überstreckung fallen lassen.'],
+    ['nordic-curl', 'Nordic Curl', 'Matte, Sprossenwand oder Partner hält die Füße', 'plyo', 'vierf', 'ohne', 'Erst nach Freigabe in der Therapie. Auf der Matte knien, die Fersen sind unter der untersten Sprosse fixiert. Oberkörper und Oberschenkel bilden eine Linie. Den Körper langsam nach vorn sinken lassen und mit den hinteren Oberschenkeln so lange wie möglich bremsen. Unten mit den Händen abfangen und zurück in den Kniestand drücken. Die Hüfte bleibt gestreckt.'],
+    ['kastensprung-sitz', 'Aus dem Sitz auf den Kasten springen', 'Stuhl, stabiler Kasten', 'plyo', 'stand', 'ohne', 'Erst nach Freigabe in der Therapie. Vorn auf der Stuhlkante sitzen, der Kasten steht rutschfest davor, die Arme sind hinten. Mit Armschwung aufstehen und ohne Pause mit beiden Beinen auf den Kasten springen. Leise und weich in leichter Kniebeuge landen, die Knie bleiben über den Füßen. Herunter steigen, nicht springen.'],
+    ['kastensprung-einbeinig', 'Auf den Kasten springen, einbeinig landen', 'niedriger, stabiler Kasten', 'plyo', 'stand', 'ohne', 'Erst nach Freigabe in der Therapie. Hüftbreit vor dem Kasten stehen. Mit beiden Beinen abspringen und auf einem Bein auf dem Kasten landen. Die Landung kurz ruhig halten, das Becken bleibt gerade, das Knie fällt nicht nach innen. Herunter steigen, dann das Landebein wechseln.'],
+    ['stepper-huepfen-wechsel', 'Einbeinig auf den Stepper, Seite wechseln', 'Stepper', 'plyo', 'stand', 'ohne', 'Erst nach Freigabe in der Therapie. Auf einem Bein vor dem Stepper stehen (1). Auf diesem Bein hinaufhüpfen, stabil landen (2) und wieder herunter. Dann zur Seite auf das andere Bein springen (3) und mit diesem Bein hinaufhüpfen (4). Immer im Wechsel. Leise landen, das Knie bleibt über dem Fuß.'],
+    ['huerdensprung-einbeinig', 'Einbeinig über die Hürde, Seite wechseln', 'zwei Minihürden, seitlich versetzt', 'plyo', 'stand', 'ohne', 'Erst nach Freigabe in der Therapie. Auf einem Bein vor der Hürde stehen (1). Darüber springen, auf demselben Bein landen und ruhig halten (2). Dann zur Seite abdrücken (3) und auf dem anderen Bein landen (4). Von dort über die nächste Hürde. Erst weiterspringen, wenn die Landung ruhig steht.'],
   ];
   const KAT = K.map(([id, n, z, r, p, h, t]) => ({ id, n, z, r: r.split(' '), p, h, t }));
   const BY = Object.fromEntries(KAT.map((x) => [x.id, x]));
   // Grundeinteilung für die Auswahl, innerhalb von Kopf bis Fuß
-  const GRP = [['ws', 'Wirbelsäule', ['kiefer', 'hws', 'ruecken']], ['oe', 'Obere Extremität', ['schulter', 'hand']], ['ue', 'Untere Extremität', ['hue', 'knie', 'fuss']], ['mehr', 'Weitere', ['gg', 'atem']]];
+  const GRP = [['ws', 'Wirbelsäule', ['kiefer', 'hws', 'ruecken']], ['oe', 'Obere Extremität', ['schulter', 'hand']], ['ue', 'Untere Extremität', ['hue', 'knie', 'fuss']], ['mehr', 'Weitere', ['gg', 'plyo', 'atem']]];
   const inReg = (k, r) => r?.startsWith('g:') ? (GRP.find((g) => 'g:' + g[0] === r)?.[2] ?? []).some((x) => k.r.includes(x)) : k.r.includes(r);
 
   // Stufen von leicht nach schwer: 1 früh nach Verletzung oder bei starken Beschwerden, 2 Aufbau, 3 fortgeschritten (Entwurf, fachlich prüfen)
   const STUFE = {};
   'fersenschub figur-4-dehnung hueftdistraktion-band ferse-hoch-bandzug bauchlage-beine-haengen quadrizeps-rolle bein-gleiten kniestreckung-sitz kniebeugung-sitz adduktion-ball fusswippe fusspumpe plantarfaszie-dehnen handtuch-zehen becken-kippen knie-brust knie-pendeln katzenbuckel paeckchensitz offenes-buch hochdruecken-bauchlage nervengleiten-sitz nervengleiten-medianus nervengleiten-ulnaris nervengleiten-radialis nervengleiten-ischiadicus-rueckenlage nervengleiten-tibialis nervengleiten-fibularis nervengleiten-femoralis-seitlage nervengleiten-femoralis-stand pendeln tisch-gleiten wand-hochwandern stab-rueckenlage aussenrotation-stab kinn-einziehen kopfnicken trapez-dehnung levator-dehnung schultern-hochziehen nacken-halten ellenbogen-beugen unterarm-drehen dehnung-unterarm-strecker dehnung-unterarm-beuger handgelenk-heben faust daumen-finger sehnengleiten gewichtsverlagerung blickstabilisation blickstabilisation-vertikal lippenbremse kutschersitz torwartstellung abstuetzen-tisch bauchatmung flankenatmung huffing-kissen halbmond-dehnlage kiefer-ruhelage oeffnen-zunge-gaumen oeffnen-finger-gelenk isometrisch-oeffnen isometrisch-seitlich masseter-lockern fersenheben-sitz fuss-beugen-sitz ball-rollen-fusssohle fersenschub-bett knie-fallen-bett knie-loopband-bett arme-heben-bett beinpresse-band-bett wadenpresse-band-bett auf-seite-drehen nach-oben-rutschen aufsetzen-bettkante schneidemesser-bettkante aufstehen-bettkante wade-dehnen-handtuch-bett'.split(' ').forEach((id) => { STUFE[id] = 1; });
-  'stoss-abfangen bruecke-einbeinig stufe-abwaerts wandsitz ausfallschritt wadenheben-exzentrisch einbeinstand-kissen einbeinstand-augen-zu tandemgang-rueckwaerts achterlauf gehen-kopfdrehen pnf-diagonale-theraband tyler-twist hammer-heben einbeinstand-tippen-band zehenstand-flasche-band wadenheben-stufe-band stufe-abwaerts-band serratus-push-unterarmstuetz liegestuetz seitstuetz-unterarm standwaage bruecke-marschieren seitstuetz-knie-abduktion seitlicher-ausfallschritt aussenrotation-armvorn-band dead-bug-band vierfuessler-ellenbogen-knie unterarmstuetz-fuesse unterarmstuetz-beinheben seitstuetz-rotation kreuzheben-einbeinig-band y-bauchlage t-bauchlage w-bauchlage'.split(' ').forEach((id) => { STUFE[id] = 3; });
+  'nordic-curl kastensprung-sitz kastensprung-einbeinig stepper-huepfen-wechsel huerdensprung-einbeinig stoss-abfangen bruecke-einbeinig stufe-abwaerts wandsitz ausfallschritt wadenheben-exzentrisch einbeinstand-kissen einbeinstand-augen-zu tandemgang-rueckwaerts achterlauf gehen-kopfdrehen pnf-diagonale-theraband tyler-twist hammer-heben einbeinstand-tippen-band zehenstand-flasche-band wadenheben-stufe-band stufe-abwaerts-band serratus-push-unterarmstuetz liegestuetz seitstuetz-unterarm standwaage bruecke-marschieren seitstuetz-knie-abduktion seitlicher-ausfallschritt aussenrotation-armvorn-band dead-bug-band vierfuessler-ellenbogen-knie unterarmstuetz-fuesse unterarmstuetz-beinheben seitstuetz-rotation kreuzheben-einbeinig-band y-bauchlage t-bauchlage w-bauchlage'.split(' ').forEach((id) => { STUFE[id] = 3; });
   const stufe = (k) => STUFE[k.id] ?? 2;
   const STUFE_N = ['', 'Früh und bei starken Beschwerden', 'Aufbau', 'Fortgeschritten'];
   const nachStufe = (L) => L.map((k, i) => [k, i]).sort((a, b) => stufe(a[0]) - stufe(b[0]) || a[1] - b[1]).map((x) => x[0]);
   const mitStufen = (L, f) => nachStufe(L).map((k, i, A) => (i === 0 || stufe(A[i - 1]) !== stufe(k) ? `<h6 class="ha-stufe ha-st${stufe(k)}">${STUFE_N[stufe(k)]}</h6>` : '') + f(k)).join('');
-  const REG = [['kiefer', 'Kiefer'], ['hws', 'HWS'], ['schulter', 'Schulter'], ['hand', 'Ellenbogen/Hand'], ['ruecken', 'Rücken'], ['hue', 'Hüfte'], ['knie', 'Knie'], ['fuss', 'Fuß'], ['gg', 'Gleichgewicht'], ['atem', 'Atmung']];
+  const REG = [['kiefer', 'Kiefer'], ['hws', 'HWS'], ['schulter', 'Schulter'], ['hand', 'Ellenbogen/Hand'], ['ruecken', 'Rücken'], ['hue', 'Hüfte'], ['knie', 'Knie'], ['fuss', 'Fuß'], ['gg', 'Gleichgewicht'], ['plyo', 'Plyometrie'], ['atem', 'Atmung']];
   // Übungsreihen je Region und Ziel, jede von leicht nach schwer (Entwurf, fachlich prüfen).
   // [Name, Zusatz, Übungen, ohne Reihenfolge]. Neue Übungen hier einsortieren, sonst landen sie in der Reihe „Noch nicht einsortiert“.
   const REIHEN = {
@@ -292,6 +297,9 @@
       ['Alltag und Reaktion', 'Schritte, Aufstehen, Bücken', 'schritte-alle-richtungen fuss-ueber-ball aufstehen-bandzug ball-fangen-buecken hinknien-aufstehen stoss-abfangen'],
       ['Schwindel', 'Blick halten', 'blickstabilisation blickstabilisation-vertikal kopfdrehen-stand blickstabilisation-kissen'],
       ['Augenmotorik', 'z. B. nach Gehirnerschütterung', 'augenfolge-horizontal augenfolge-vertikal sakkaden-horizontal sakkaden-vertikal konvergenz-stift', 1]],
+    plyo: [
+      ['Springen und landen', 'erst beidbeinig, dann einbeinig', 'kastensprung-sitz kastensprung-einbeinig stepper-huepfen-wechsel huerdensprung-einbeinig'],
+      ['Kraft als Vorbereitung', 'hintere Oberschenkel bremsen', 'nordic-curl']],
     atem: [
       ['Atemnot lindern', '', 'lippenbremse kutschersitz torwartstellung abstuetzen-tisch', 1],
       ['Tief atmen und abhusten', '', 'bauchatmung flankenatmung halbmond-dehnlage huffing-kissen', 1],
@@ -329,6 +337,7 @@
   const rollMerk = (el) => [...el.querySelectorAll('.rs-z')].filter((z) => z.scrollLeft).map((z) => [z.dataset.rs, z.scrollLeft]);
   const rollHol = (el, m) => { for (const z of el.querySelectorAll('.rs-z')) { const x = m.find((q) => q[0] === z.dataset.rs); if (x) z.scrollLeft = x[1]; } };
   const POS = [['liegen', 'Liegen'], ['vierf', 'Vierfüßler'], ['sitz', 'Sitz'], ['stand', 'Stand']];
+  const posName = (k) => k.id === 'nordic-curl' ? 'Kniestand' : POS.find((x) => x[0] === k.p)?.[1] ?? '';
   const HM = [['ohne', 'ohne'], ['band', 'Band'], ['ball', 'Ball'], ['hantel', 'Hantel'], ['stab', 'Stab']];
   const SER = [1, 2, 3], WDH = [8, 10, 12, 15, 20];
   const VOR = {
@@ -353,6 +362,10 @@
   const liste = (prog) => (prog ?? []).filter((x) => BY[x.id]).map((x) => `${BY[x.id].n} ${dos(x)}${x.h ? ` (${x.h})` : ''}`);
   // Kleiner Clip (Start → Ende → Start, 4 s) für die Kacheln im Fenster „Übung hinzufügen“
   const clip = (id) => window.HA_CLIP?.[id] || `heimuebungen/clip-${id}.mp4`;
+  // Übungen in vier Schritten: Das Startbild zeigt Schritt 1 und 2, das Endbild Schritt 3 und 4.
+  // Die Ziffern stehen im Bild, darum hier kein Schild „Start“ oder „Ende“
+  const VIER = new Set(['stepper-huepfen-wechsel', 'huerdensprung-einbeinig']);
+  const bt = (id, i) => (VIER.has(id) ? ['', ''] : ['Start', 'Ende'])[i];
   // Echte Bewegungsvideos (16:9, stumm, Schleife) ersetzen in der Detailansicht das Start/Ende-Paar
   const VIDEO = new Set(['hueftabduktion-wand-kissen', 'blickstabilisation-kissen']);
   const videoFig = (id) => `<figure class="hv-fig"><video autoplay muted loop playsinline preload="auto" poster="${bild(id, 'start')}" src="${window.HA_VIDEO?.[id] || `heimuebungen/video-${id}.mp4`}" aria-label="Bewegungsablauf"></video><figcaption>Bewegung</figcaption></figure>`;
@@ -360,7 +373,7 @@
   const paarZwei = (id) => `<div class="ha-paar"><img src="${bild(id, 'start')}" alt="" loading="lazy"><img src="${bild(id, 'ende')}" alt="" loading="lazy"></div>`;
   // Ein Bild, das langsam zwischen Start und Ende wechselt (Druck nutzt paarZwei)
   const paar = (id) => window.HA_EIN !== false
-    ? `<div class="ha-paar hw"><img src="${bild(id, 'start')}" alt="" loading="lazy"><img class="hw-e" src="${bild(id, 'ende')}" alt="" loading="lazy"><span class="hw-l" aria-hidden="true"><i>Start</i><i>Ende</i></span></div>`
+    ? `<div class="ha-paar hw"><img src="${bild(id, 'start')}" alt="" loading="lazy"><img class="hw-e" src="${bild(id, 'ende')}" alt="" loading="lazy"><span class="hw-l" aria-hidden="true"><i>${bt(id, 0)}</i><i>${bt(id, 1)}</i></span></div>`
     : `<div class="ha-paar"><img src="${bild(id, 'start')}" alt="" loading="lazy"><img src="${bild(id, 'ende')}" alt="" loading="lazy"></div>`;
 
   // Regionen aus dem Erstbefund des Patienten (für Vorschläge)
@@ -446,7 +459,7 @@
     const hat = new Set((prog ?? []).map((x) => x.id));
     const T = (ueb ?? []).map((u) => ({ n: u.n, tags: tagsVon(u.n + ' ' + (u.t ?? '')), pos: posVon(u.n + ' ' + (u.t ?? '')), band: /loop|band|theraband|kabel/.test(NORM(u.n + ' ' + (u.t ?? ''))) })).filter((u) => u.tags.length).flatMap((u) => u.tags.map((t) => ({ ...u, tags: [t] })));
     if (!T.length) return [];
-    const kand = KAT.filter((x) => !hat.has(x.id)).map((x) => ({ x, tg: heimTags(x) })).filter((k) => k.tg.length);
+    const kand = KAT.filter((x) => !hat.has(x.id) && !x.r.includes('plyo')) /* Sprünge nur bewusst wählen */.map((x) => ({ x, tg: heimTags(x) })).filter((k) => k.tg.length);
     const wertung = (u, k) => { const ov = u.tags.filter((t) => k.tg.includes(t)).length; if (!ov) return 0; return ov * 3 + (u.pos && u.pos === k.x.p ? 4 : 0) + (u.band && k.x.h === 'band' ? 1 : 0) - (k.tg.length - ov) * 0.5; };
     const raus = [], genommen = new Set();
     // erst je Therapieübung die beste, dann nach Gesamtwertung auffüllen
@@ -528,9 +541,9 @@
     const detail = (k, cls, nav) => { const d = hat(k.id), inV = VORL.filter((t) => t.ids.includes(k.id)).map((t) => t.n);
       return `<section class="hz ${cls}" aria-label="${esc(k.n)}">
 <div class="hz-kopf">${nav ?? ''}<div class="hz-tt"><h4>${esc(k.n)}</h4><small>${esc(k.z)}</small></div><button type="button" class="hz-zu" data-a="info" data-id="${k.id}" aria-label="Details schließen">${IC.weg}</button></div>
-<div class="hz-bilder">${VIDEO.has(k.id) ? videoFig(k.id) : `<figure><img src="${bild(k.id, 'start')}" alt="Ausgangsstellung"><figcaption>Start</figcaption></figure><figure><img src="${bild(k.id, 'ende')}" alt="Endstellung"><figcaption>Ende</figcaption></figure>`}${NAH[k.id] ? `<figure class="hz-nah"><div class="hz-nah-b"><img src="${nahBild(NAH[k.id])}" alt="Nahaufnahme: so wird das Band angelegt"><figcaption>Nahaufnahme</figcaption></div><p><b>So legst du das Band an</b>${esc(NAHTXT[NAH[k.id]].replace(/^So legst du das Band an: /, ''))}.</p></figure>` : ''}</div>
-<div class="hz-film" aria-hidden="true"><img src="${bild(k.id, 'start')}" alt=""><img class="hz-film-e" src="${bild(k.id, 'ende')}" alt=""><span class="hz-film-l"><i>Start</i><i>Ende</i></span></div>
-<div class="hz-meta"><span>${k.r.map(regName).join(', ')}</span><span>${esc(POS.find((x) => x[0] === k.p)?.[1] ?? '')}</span><span>${k.h === 'ohne' ? 'ohne Hilfsmittel' : esc(HM.find((x) => x[0] === k.h)?.[1] ?? '')}</span></div>
+<div class="hz-bilder">${VIDEO.has(k.id) ? videoFig(k.id) : `<figure><img src="${bild(k.id, 'start')}" alt="Ausgangsstellung"><figcaption>${bt(k.id, 0)}</figcaption></figure><figure><img src="${bild(k.id, 'ende')}" alt="Endstellung"><figcaption>${bt(k.id, 1)}</figcaption></figure>`}${NAH[k.id] ? `<figure class="hz-nah"><div class="hz-nah-b"><img src="${nahBild(NAH[k.id])}" alt="Nahaufnahme: so wird das Band angelegt"><figcaption>Nahaufnahme</figcaption></div><p><b>So legst du das Band an</b>${esc(NAHTXT[NAH[k.id]].replace(/^So legst du das Band an: /, ''))}.</p></figure>` : ''}</div>
+<div class="hz-film" aria-hidden="true"><img src="${bild(k.id, 'start')}" alt=""><img class="hz-film-e" src="${bild(k.id, 'ende')}" alt=""><span class="hz-film-l"><i>${bt(k.id, 0)}</i><i>${bt(k.id, 1)}</i></span></div>
+<div class="hz-meta"><span>${k.r.map(regName).join(', ')}</span><span>${esc(posName(k))}</span><span>${k.h === 'ohne' ? 'ohne Hilfsmittel' : esc(HM.find((x) => x[0] === k.h)?.[1] ?? '')}</span></div>
 <div class="hz-txt"><h5>So geht’s</h5><p>${esc(k.t)}</p></div>
 <dl class="hz-dl"><div><dt>Startdosis</dt><dd>3 × 10</dd></div>${inV.length ? `<div><dt>In Vorlagen</dt><dd>${inV.map(esc).join(', ')}</dd></div>` : ''}</dl>
 ${d ? tauschZeile(prog, prog.findIndex((x) => x.id === k.id)) : ''}
@@ -659,10 +672,10 @@ ${prog.filter((x) => BY[x.id]).map((x, i) => { const k = BY[x.id]; return `<div 
     }
     return out;
   }
-  function deckend(g, img, x, y, w, hh) {
+  function deckend(g, img, x, y, w, hh, ganz) {
     g.save(); g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, hh, 12); else g.rect(x, y, w, hh); g.clip();
     g.fillStyle = '#e9e4e1'; g.fillRect(x, y, w, hh);
-    if (img) { const s = Math.max(w / img.width, hh / img.height), iw = img.width * s, ih = img.height * s; g.drawImage(img, x + (w - iw) / 2, y + (hh - ih) / 2, iw, ih); }
+    if (img) { const s = Math[ganz ? 'min' : 'max'](w / img.width, hh / img.height), iw = img.width * s, ih = img.height * s; g.drawImage(img, x + (w - iw) / 2, y + (hh - ih) / 2, iw, ih); }
     g.restore();
   }
   // Mindestens 5 Übungen je A4-Seite: feste Zeilenhöhe, Schrift wird bei langen Texten kleiner statt umzubrechen.
@@ -694,9 +707,9 @@ ${prog.filter((x) => BY[x.id]).map((x, i) => { const k = BY[x.id]; return `<div 
       const [a, e] = await Promise.all([ladeBild(bild(x.id, 'start')), ladeBild(bild(x.id, 'ende'))]);
       const nah = NAH[x.id] ? await ladeBild(nahBild(NAH[x.id])) : null;
       const top = y + 12, platz = SLOT - 24;
-      deckend(g, a, M, top, BW, BH); deckend(g, e, M + BW + GAP, top, BW, BH);
+      deckend(g, a, M, top, BW, BH, VIER.has(x.id)); deckend(g, e, M + BW + GAP, top, BW, BH, VIER.has(x.id));
       schrift(15, true);
-      for (const [t, xx] of [['Start', M], ['Ende', M + BW + GAP]]) { const tw = g.measureText(t).width; g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(xx + 7, top + 7, tw + 14, 22); g.fillStyle = '#1a1a1a'; g.fillText(t, xx + 14, top + 11); }
+      for (const [t, xx] of [[bt(x.id, 0), M], [bt(x.id, 1), M + BW + GAP]].filter((z) => z[0])) { const tw = g.measureText(t).width; g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(xx + 7, top + 7, tw + 14, 22); g.fillStyle = '#1a1a1a'; g.fillText(t, xx + 14, top + 11); }
       if (nah) { const nh = Math.min(platz - BH - 8, 96); deckend(g, nah, M, top + BH + 8, Math.round(nh * 0.8), nh); g.fillStyle = '#4a4d44'; schrift(15); g.fillText('So das Band anlegen', M + Math.round(nh * 0.8) + 10, top + BH + 14); }
       // Text: größte Schrift, bei der alles in die Zeile passt
       let px = 19, titel, besch, hinw, lh;
@@ -770,7 +783,8 @@ ${prog.filter((x) => BY[x.id]).map((x, i) => { const k = BY[x.id]; return `<div 
     ['Achillessehne nach OP, frühe Phase', ['fuss-beugen-sitz', 'fersenheben-sitz', 'kurzfuss-knie-vor', 'fuss-ueber-ball', 'zehen-ball-greifen', 'zehenstand-ball']],
     ['Fersenschmerz (Plantarfasziitis)', ['plantarfaszie-dehnen', 'wadendehnung-wand', 'kurzfuss', 'handtuch-zehen', 'zehenstand']],
     ['Sprunggelenk nach Umknicken', ['fusswippe', 'sprunggelenk-band', 'zehenstand', 'einbeinstand', 'einbeinstand-kissen']],
-    ['Ischias', ['nervengleiten-sitz', 'hochdruecken-bauchlage', 'becken-kippen', 'knie-brust', 'katzenbuckel']]
+    ['Ischias', ['nervengleiten-sitz', 'hochdruecken-bauchlage', 'becken-kippen', 'knie-brust', 'katzenbuckel']],
+    ['Plyometrie (Sprungtraining, fortgeschritten)', ['nordic-curl', 'kastensprung-sitz', 'kastensprung-einbeinig', 'stepper-huepfen-wechsel', 'huerdensprung-einbeinig']]
   ].map(([n, ids]) => ({ n, ids: ids.filter((id) => BY[id]) }));
   const IC = {
     lupe: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>',
@@ -843,7 +857,7 @@ ${prog.filter((x) => BY[x.id]).map((x, i) => { const k = BY[x.id]; return `<div 
       const kach = (k) => `<div class="hb-ka${drin(k.id) ? ' drin' : ''}"><button type="button" class="hb-auf" data-a="ainfo" data-id="${k.id}" aria-label="Details zu ${esc(k.n)}"><i class="hb-bild"><img src="${bild(k.id, 'start')}" alt="" loading="lazy"><video muted loop playsinline preload="none" data-src="${clip(k.id)}" aria-hidden="true"></video></i><span><b>${esc(k.n)}</b><small>${esc(k.z)}</small></span></button><button type="button" class="hb-plus" data-a="aadd" data-id="${k.id}" aria-label="${drin(k.id) ? 'Aus dem Programm nehmen' : 'Zum Programm'}">${drin(k.id) ? IC.hak : IC.plus}</button></div>`;
       const detF = (aid) => { const ai = aid && BY[aid];
       const inV = ai ? VORL.filter((t) => t.ids.includes(ai.id)).map((t) => t.n) : [];
-      const det = ai ? `<div class="hb-dim" data-a="ainfo" data-id="${ai.id}"></div><section class="hb-det" role="dialog" aria-label="${esc(ai.n)}"><div class="hb-det-k"><div><h4>${esc(ai.n)}</h4><small>${esc(ai.z)}</small></div><button type="button" class="hp-ic" data-a="ainfo" data-id="${ai.id}" aria-label="Schließen">${IC.weg}</button></div><div class="hb-det-b">${VIDEO.has(ai.id) ? videoFig(ai.id) : `<figure><img src="${bild(ai.id, 'start')}" alt="Ausgangsstellung"><figcaption>Start</figcaption></figure><figure><img src="${bild(ai.id, 'ende')}" alt="Endstellung"><figcaption>Ende</figcaption></figure>`}</div><div class="hb-det-m"><span>${ai.r.map(regName).join(', ')}</span><span>${esc(POS.find((x) => x[0] === ai.p)?.[1] ?? '')}</span><span>${ai.h === 'ohne' ? 'ohne Hilfsmittel' : esc(HM.find((x) => x[0] === ai.h)?.[1] ?? '')}</span></div><p class="hb-det-t">${esc(ai.t)}</p>${inV.length ? `<p class="hb-det-v"><b>In Vorlagen:</b> ${inV.map(esc).join(', ')}</p>` : ''}<button type="button" class="hp-kn${drin(ai.id) ? ' zwei' : ''} hb-det-los" data-a="aadd" data-id="${ai.id}">${drin(ai.id) ? IC.hak + 'Im Programm · entfernen' : IC.plus + 'Zum Programm'}</button></section>` : ''; return det; };
+      const det = ai ? `<div class="hb-dim" data-a="ainfo" data-id="${ai.id}"></div><section class="hb-det" role="dialog" aria-label="${esc(ai.n)}"><div class="hb-det-k"><div><h4>${esc(ai.n)}</h4><small>${esc(ai.z)}</small></div><button type="button" class="hp-ic" data-a="ainfo" data-id="${ai.id}" aria-label="Schließen">${IC.weg}</button></div><div class="hb-det-b">${VIDEO.has(ai.id) ? videoFig(ai.id) : `<figure><img src="${bild(ai.id, 'start')}" alt="Ausgangsstellung"><figcaption>${bt(ai.id, 0)}</figcaption></figure><figure><img src="${bild(ai.id, 'ende')}" alt="Endstellung"><figcaption>${bt(ai.id, 1)}</figcaption></figure>`}</div><div class="hb-det-m"><span>${ai.r.map(regName).join(', ')}</span><span>${esc(posName(ai))}</span><span>${ai.h === 'ohne' ? 'ohne Hilfsmittel' : esc(HM.find((x) => x[0] === ai.h)?.[1] ?? '')}</span></div><p class="hb-det-t">${esc(ai.t)}</p>${inV.length ? `<p class="hb-det-v"><b>In Vorlagen:</b> ${inV.map(esc).join(', ')}</p>` : ''}<button type="button" class="hp-kn${drin(ai.id) ? ' zwei' : ''} hb-det-los" data-a="aadd" data-id="${ai.id}">${drin(ai.id) ? IC.hak + 'Im Programm · entfernen' : IC.plus + 'Zum Programm'}</button></section>` : ''; return det; };
       el.__detF = detF; const det = detF(el.__ai);
       ansHtml = `<div class="hb-alle"><div class="hb-sprung" role="group" aria-label="Bereich wählen">${GRP.map(([g, t, rs]) => `<button type="button" class="hb-g" data-a="agrp" data-v="${g}" aria-pressed="${ag === g}">${t}<i class="hx2-pf" aria-hidden="true"></i><span>${KAT.filter((k) => inReg(k, 'g:' + g)).length}</span></button>`).join('')}${ag ? `<div class="hb-sprung2">${regs.filter(([r]) => GRP.find((g) => g[0] === ag)[2].includes(r)).map(([r, n2, L]) => `<button type="button" data-a="areg2" data-v="${r}" aria-pressed="${ar === r}">${n2}<span>${L.length}</span></button>`).join('')}</div>` : ''}</div>${regs.filter(([r]) => ar ? r === ar : !ag || GRP.find((g) => g[0] === ag)[2].includes(r)).map(([r, n2, L]) => `<section class="hb-reg" id="hb-r-${r}"><h3>${n2}<span>${L.length} Übungen</span></h3>${reihenAnsicht(r, () => true, kach)}</section>`).join('')}</div>${det}`;
     }
@@ -952,7 +966,7 @@ ${frei.length ? `<div class="hy-chips"><span>Vorlage dazu</span>${alleV.map((t) 
   window.HA = { vollbild, KAT, BY, REG, liste, letztes, regionen, karte, panel, blatt, druck, vorschlaege, anzahl: KAT.length };
 
   // ---------- Stil ----------
-  const css = `.ha-paar.hw{display:block;position:relative}.ha-paar.hw img{width:100%}.ha-paar.hw .hw-e{position:absolute;inset:0;height:100%;animation:hz-film 3.2s ease-in-out infinite}
+  const css = `.hw-l i:empty,.hz-film-l i:empty,.hz-bilder figcaption:empty,.hb-det-b figcaption:empty{display:none!important}.ha-paar.hw{display:block;position:relative}.ha-paar.hw img{width:100%}.ha-paar.hw .hw-e{position:absolute;inset:0;height:100%;animation:hz-film 3.2s ease-in-out infinite}
 .hw-l i{position:absolute;left:6px;top:6px;padding:2px 7px;border-radius:8px;background:rgba(255,255,255,.88);font-size:.6875rem;font-weight:650;font-style:normal;color:var(--schrift,#1a1a1a);animation:hw-inv 3.2s ease-in-out infinite}.hw-l i:last-child{animation-name:hz-film}
 
 .ha-paar .hw-l i{right:auto;bottom:auto;width:auto;height:auto;display:block;border-radius:8px;background:rgba(255,255,255,.88);color:var(--schrift,#1a1a1a);font-size:.6875rem;line-height:1.3}
