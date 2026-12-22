@@ -1,11 +1,12 @@
 # Stand Doku-Fix
 
-Zuletzt aktualisiert: 22.12.2026. Live ist v326 vom 22.12.2026.
+Zuletzt aktualisiert: 22.12.2026. Live ist v327 vom 22.12.2026.
 
 ## Zuletzt gemacht
 
 Einzelheiten stehen in `VERSIONEN.md`.
 
+- v327: Kachel „Kompass“ in der Patientenkarte im Dienstplan
 - v326: Diagnose-Kompass mit Eintrag Myalgie (M79.1), Entwurf
 - v325: Hausaufgabe „Blick halten auf dem Kissen“ mit Bewegungsvideo (Entwurf)
 - v324: Krafttest mit Muskelvorschlag nach Krankheitsbild, Nervenwurzel und Schmerzort
