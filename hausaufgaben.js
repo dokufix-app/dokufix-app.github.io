@@ -229,6 +229,104 @@
   const nachStufe = (L) => L.map((k, i) => [k, i]).sort((a, b) => stufe(a[0]) - stufe(b[0]) || a[1] - b[1]).map((x) => x[0]);
   const mitStufen = (L, f) => nachStufe(L).map((k, i, A) => (i === 0 || stufe(A[i - 1]) !== stufe(k) ? `<h6 class="ha-stufe ha-st${stufe(k)}">${STUFE_N[stufe(k)]}</h6>` : '') + f(k)).join('');
   const REG = [['kiefer', 'Kiefer'], ['hws', 'HWS'], ['schulter', 'Schulter'], ['hand', 'Ellenbogen/Hand'], ['ruecken', 'Rücken'], ['hue', 'Hüfte'], ['knie', 'Knie'], ['fuss', 'Fuß'], ['gg', 'Gleichgewicht'], ['atem', 'Atmung']];
+  // Übungsreihen je Region und Ziel, jede von leicht nach schwer (Entwurf, fachlich prüfen).
+  // [Name, Zusatz, Übungen, ohne Reihenfolge]. Neue Übungen hier einsortieren, sonst landen sie im Stapel „Noch nicht einsortiert“.
+  const REIHEN = {
+    kiefer: [
+      ['Mund öffnen', 'Führung und Kontrolle', 'kiefer-ruhelage oeffnen-zunge-gaumen oeffnen-finger-gelenk isometrisch-oeffnen'],
+      ['Seitlich und nach vorn', 'Unterkiefer führen', 'isometrisch-seitlich kiefer-seitschieben kiefer-vorschieben'],
+      ['Lockern und Haltung', '', 'masseter-lockern kinn-einziehen', 1]],
+    hws: [
+      ['Halsmuskeln kräftigen', 'tiefe Beuger und Strecker', 'kopfnicken kinn-einziehen nacken-halten kopf-heben-bauchlage'],
+      ['Schulterblatt und Nacken', 'Kraft und Haltung', 'schultern-hochziehen w-bauchlage t-bauchlage y-bauchlage'],
+      ['Blick stabilisieren', 'bei Schwindel', 'blickstabilisation blickstabilisation-vertikal'],
+      ['Dehnen und Nerven', '', 'trapez-dehnung levator-dehnung nervengleiten-medianus nervengleiten-ulnaris nervengleiten-radialis', 1]],
+    schulter: [
+      ['Arm heben, beweglich', 'Beweglichkeit', 'pendeln tisch-gleiten stab-rueckenlage arme-heben-bett wand-hochwandern wand-slides'],
+      ['Rotatorenmanschette', 'Innen- und Außenrotation', 'aussenrotation-stab innenrotation-theraband aussenrotation-theraband aussenrotation-seitlage aussenrotation-armvorn-band'],
+      ['Arm heben mit Kraft', 'gegen Hantel und Band', 'bizeps-hantel loop-armheben-sitz armheben-hantel seitheben-hantel rumpfrotation-diagonale-sitz aufstehen-bandzug pnf-diagonale-theraband'],
+      ['Schulterblatt und Haltung', 'Rudern, Ziehen, Aufrichten', 'schultern-hochziehen band-auseinander rudern-tuer bws-aufrichtung-hantel ueberzug-tuer w-bauchlage t-bauchlage y-bauchlage'],
+      ['Stützkraft', 'von der Wand bis zum Boden', 'serratus-push-wand wand-liegestuetz wand-slides-loopband serratus-push-unterarmstuetz unterarmstuetz-fuesse seitstuetz-unterarm seitstuetz-rotation liegestuetz'],
+      ['Dehnen und Nerven', '', 'offenes-buch trapez-dehnung levator-dehnung dehnung-quer brust-tuerrahmen sleeper-stretch nervengleiten-medianus nervengleiten-ulnaris nervengleiten-radialis', 1]],
+    hand: [
+      ['Hand und Finger', 'Greifen und Spreizen', 'faust daumen-finger sehnengleiten schneidemesser-bettkante ball-druecken finger-spreizen-band'],
+      ['Handgelenk strecken', 'z. B. Tennisellenbogen', 'handgelenk-heben handgelenk-senken handgelenk-strecken-band tyler-twist'],
+      ['Unterarm drehen', 'Pronation und Supination', 'unterarm-drehen unterarm-drehen-hantel unterarm-aussen-band unterarm-innen-stab-band hammer-heben'],
+      ['Ellenbogen beugen', '', 'ellenbogen-beugen bizeps-hantel'],
+      ['Dehnen und Nerven', '', 'dehnung-unterarm-strecker dehnung-unterarm-beuger nervengleiten-medianus nervengleiten-ulnaris nervengleiten-radialis', 1]],
+    ruecken: [
+      ['Wirbelsäule bewegen', 'Beweglichkeit', 'becken-kippen knie-brust knie-pendeln katzenbuckel paeckchensitz hochdruecken-bauchlage'],
+      ['Brustwirbelsäule aufrichten', 'Haltung', 'offenes-buch bws-ball bws-aufrichtung-hantel band-auseinander rudern-tuer ueberzug-tuer'],
+      ['Rumpf vorn', 'Bauch und Stütz', 'ferse-rausschieben dead-bug unterarmstuetz-knie dead-bug-band serratus-push-unterarmstuetz unterarmstuetz-fuesse unterarmstuetz-beinheben'],
+      ['Rücken und Gesäß', 'hintere Kette', 'bruecke-bett bruecke bruecke-loopband rueckenstrecker vierfuessler-diagonal ball-fangen-buecken bruecke-marschieren vierfuessler-ellenbogen-knie standwaage kreuzheben-einbeinig-band'],
+      ['Rumpf seitlich und Drehung', 'Seitstütz, Rotation', 'rotation-hantel antirotation rumpfrotation-diagonale-sitz seitstuetz-knie seitstuetz-knie-abduktion seitstuetz-unterarm seitstuetz-rotation'],
+      ['Im Bett mobil werden', 'Drehen und Aufsetzen', 'nach-oben-rutschen auf-seite-drehen aufsetzen-bettkante'],
+      ['Dehnen und Nerven', '', 'figur-4-dehnung taube-dehnung hueftbeuger-dehnen brust-tuerrahmen hueftdistraktion-band halbmond-dehnlage nervengleiten-sitz nervengleiten-ischiadicus-rueckenlage nervengleiten-tibialis nervengleiten-fibularis nervengleiten-femoralis-seitlage nervengleiten-femoralis-stand', 1]],
+    hue: [
+      ['Hüfte bewegen', 'Beweglichkeit', 'bein-gleiten fersenschub-bett fersenschub knie-fallen-bett knie-brust hueftdistraktion-band ferse-zum-po'],
+      ['Gesäß, Hüfte strecken', 'Kraft', 'bruecke-bett bruecke bauchlage-hueftstreckung hueftstreckung-stand bruecke-loopband vierfuessler-diagonal bruecke-marschieren bruecke-einbeinig vierfuessler-ellenbogen-knie standwaage kreuzheben-einbeinig-band'],
+      ['Hüfte abspreizen', 'seitliche Hüfte', 'knie-loopband-bett abduktion-sitz-loopband hueft-aussenrotation-ball bein-abspreizen muschel-loopband seitlage-abspreizen hueftabduktion-wand-kissen seitschritte-loopband seitstuetz-knie-abduktion'],
+      ['Innenseite und Hüftbeuger', 'Kraft', 'adduktion-ball hueft-innenrotation-ball knieheben-fuss-hoch gestrecktes-bein-heben'],
+      ['Beinkraft im Alltag', 'Aufstehen, Kniebeuge, Treppe', 'beinpresse-band-bett aufstehen-bettkante aufstehen-stuhl mini-kniebeuge aufstehen-bandzug stufe-hoch ball-fangen-buecken hinknien-aufstehen ausfallschritt seitlicher-ausfallschritt'],
+      ['Sicher stehen', 'Gleichgewicht', 'gewichtsverlagerung seitwaerts-gehen tandemstand einbeinstand einbeinstand-kissen'],
+      ['Rumpf und Hüfte', 'Stütz und Stabilität', 'nach-oben-rutschen ferse-rausschieben seitstuetz-knie unterarmstuetz-beinheben seitstuetz-unterarm seitstuetz-rotation'],
+      ['Dehnen und Nerven', '', 'figur-4-dehnung taube-dehnung hueftbeuger-dehnen oberschenkel-rueckseite-dehnen oberschenkel-vorderseite-dehnen nervengleiten-ischiadicus-rueckenlage nervengleiten-femoralis-seitlage nervengleiten-femoralis-stand', 1]],
+    knie: [
+      ['Knie beugen', 'Beweglichkeit', 'fersenschub-bett fersenschub kniebeugung-sitz ferse-zum-po'],
+      ['Knie strecken', 'Beweglichkeit', 'ferse-hoch-bandzug bauchlage-beine-haengen bauchlage-knie-strecken band-knie-marschieren'],
+      ['Kraft vorderer Oberschenkel', 'Quadrizeps gezielt', 'quadrizeps-rolle kniestreckung-sitz gestrecktes-bein-heben kniestreckung-band'],
+      ['Beinkraft im Alltag', 'Aufstehen, Kniebeuge, Treppe', 'beinpresse-band-bett aufstehen-bettkante aufstehen-stuhl mini-kniebeuge aufstehen-bandzug stufe-hoch hinknien-aufstehen wandsitz stufe-abwaerts stufe-abwaerts-band ausfallschritt seitlicher-ausfallschritt'],
+      ['Dehnen und Nerven', '', 'oberschenkel-rueckseite-dehnen oberschenkel-vorderseite-dehnen nervengleiten-fibularis nervengleiten-femoralis-seitlage nervengleiten-femoralis-stand', 1]],
+    fuss: [
+      ['Fuß bewegen', 'Beweglichkeit', 'fusspumpe fusswippe fuss-beugen-sitz fuss-ueber-ball'],
+      ['Wade und Achillessehne', 'Kraft', 'wadenpresse-band-bett fersenheben-sitz zehenstand zehenstand-ball zehengang wadenheben-exzentrisch zehenstand-flasche-band wadenheben-stufe-band'],
+      ['Fußgewölbe und Zehen', 'Kurzfuß, Greifen', 'handtuch-zehen zehen-ball-greifen kurzfuss kurzfuss-knie-vor kurzfuss-band stufe-abwaerts-band'],
+      ['Fuß seitlich und Fußheber', 'gegen Band, im Stand', 'sprunggelenk-band fuss-innen-band fersenstand'],
+      ['Sicher stehen', 'Gleichgewicht', 'tandemstand einbeinstand einbeinstand-kissen einbeinstand-tippen-band'],
+      ['Dehnen und Nerven', '', 'plantarfaszie-dehnen ball-rollen-fusssohle wade-dehnen-handtuch-bett wadendehnung-wand nervengleiten-tibialis nervengleiten-fibularis', 1]],
+    gg: [
+      ['Sicher stehen', 'Gleichgewicht', 'gewichtsverlagerung greifen-stand zehenstand fersenstand tandemstand einbeinstand hueftabduktion-wand-kissen band-knie-marschieren einbeinstand-kissen einbeinstand-augen-zu einbeinstand-tippen-band zehenstand-flasche-band standwaage'],
+      ['Sicher gehen', 'vom Seitschritt zum Achterlauf', 'seitwaerts-gehen rueckwaerts-gehen zehengang tandemgang hindernis-steigen gehen-kopfdrehen achterlauf tandemgang-rueckwaerts'],
+      ['Alltag und Reaktion', 'Schritte, Aufstehen, Bücken', 'schritte-alle-richtungen fuss-ueber-ball aufstehen-bandzug ball-fangen-buecken hinknien-aufstehen stoss-abfangen'],
+      ['Schwindel', 'Blick halten', 'blickstabilisation blickstabilisation-vertikal kopfdrehen-stand blickstabilisation-kissen'],
+      ['Augenmotorik', 'z. B. nach Gehirnerschütterung', 'augenfolge-horizontal augenfolge-vertikal sakkaden-horizontal sakkaden-vertikal konvergenz-stift', 1]],
+    atem: [
+      ['Atemnot lindern', '', 'lippenbremse kutschersitz torwartstellung abstuetzen-tisch', 1],
+      ['Tief atmen und abhusten', '', 'bauchatmung flankenatmung halbmond-dehnlage huffing-kissen', 1],
+      ['Mobil im Bett', '', 'arme-heben-bett schneidemesser-bettkante', 1]]
+  };
+  const RH_ALLE = {};
+  const reihen = (r) => RH_ALLE[r] ??= (() => {
+    const L = (REIHEN[r] ?? []).map(([n, z, ids, o]) => ({ k: r + '|' + n, n, z, o: !!o, ids: ids.split(' ').filter((id) => BY[id]?.r.includes(r)) }));
+    const rest = KAT.filter((k) => k.r.includes(r) && !L.some((x) => x.ids.includes(k.id))).map((k) => k.id);
+    if (rest.length) L.push({ k: r + '|rest', n: 'Noch nicht einsortiert', z: '', o: true, ids: rest });
+    return L.filter((x) => x.ids.length);
+  })();
+  // Reihe einer Übung im Programm: die, aus der sie gewählt wurde (x.rh), sonst die erste passende
+  const reiheVon = (x) => {
+    const gut = (R) => R && !R.o && R.ids.length > 1 && R.ids.includes(x.id);
+    const m = x.rh && reihen(String(x.rh).split('|')[0]).find((R) => R.k === x.rh);
+    return gut(m) ? m : (BY[x.id]?.r ?? []).flatMap(reihen).find(gut) ?? null;
+  };
+  const neuX = (id, rh) => ({ id, s: 3, w: 10, ...(rh ? { rh } : {}) });
+  // Übung i gegen die nächste leichtere (-1) oder schwerere (1) tauschen, Dosierung und Hinweis bleiben
+  const tauschZiel = (p, i, d) => { const R = p[i] && reiheVon(p[i]); if (!R) return null; for (let j = R.ids.indexOf(p[i].id) + d; j >= 0 && j < R.ids.length; j += d) if (!p.some((x) => x.id === R.ids[j])) return R.ids[j]; return null; };
+  const tausche = (p, i, d) => { const id = tauschZiel(p, i, d), R = id && reiheVon(p[i]); if (id) p[i] = { ...p[i], id, rh: R.k }; return p; };
+  const tauschZeile = (p, i) => {
+    const R = p[i] && reiheVon(p[i]); if (!R) return '';
+    const n = R.ids.indexOf(p[i].id), kn = (d, t, c) => { const id = tauschZiel(p, i, d); return id ? `<button type="button" class="rt-k ${c}" data-a="tausch" data-i="${i}" data-v="${d}" aria-label="${t}: ${esc(BY[id].n)}"><img src="${bild(id, 'ende')}" alt=""><span><small>${t}</small><b>${esc(BY[id].n)}</b></span></button>` : `<span class="rt-k leer ${c}">${d < 0 ? 'Leichteste Stufe' : 'Schwerste Stufe'}</span>`; };
+    return `<div class="rt" role="group" aria-label="Schwierigkeit anpassen">${kn(-1, 'Leichter', 'l')}<div class="rt-m"><b>${esc(R.n)}</b><i aria-hidden="true">${R.ids.map((_, j) => `<u${j === n ? ' class="an"' : j < n ? ' class="vor"' : ''}></u>`).join('')}</i><small>Stufe ${n + 1} von ${R.ids.length}</small></div>${kn(1, 'Schwerer', 'r')}</div>`;
+  };
+  // Stapel einer Region; der offene Stapel klappt darunter auf und zeigt seine Übungen von leicht nach schwer
+  const stapelGitter = (r, passt, kach, auf, hat) => {
+    const L = reihen(r).map((R) => ({ ...R, ids: R.ids.filter((id) => passt(BY[id])) })).filter((R) => R.ids.length);
+    return `<div class="rs-g">${L.map((R) => {
+      const an = auf === R.k, z = [1, 2, 3].map((s) => R.ids.filter((id) => stufe(BY[id]) === s).length), drin = R.ids.filter(hat).length;
+      const b = R.ids.length > 2 ? [2, 1, 0] : R.ids.length > 1 ? [1, 0] : [0];
+      return `<button type="button" class="rs${an ? ' auf' : ''}" data-a="stapel" data-v="${esc(R.k)}" aria-expanded="${an}"><i class="rs-b n${b.length}">${b.map((j) => `<img src="${bild(R.ids[j], 'start')}" alt="" loading="lazy">`).join('')}</i>${drin ? `<em class="rs-d">${drin} gewählt</em>` : ''}<b>${esc(R.n)}</b><small>${R.ids.length} ${R.ids.length === 1 ? 'Übung' : 'Übungen'}</small><span class="rs-l"${R.o ? '' : ` role="img" aria-label="${z[0]} leicht, ${z[1]} mittel, ${z[2]} schwer"`}>${R.o ? '<u>ohne Reihenfolge</u>' : z.map((n, j) => n ? `<u class="st${j + 1}" style="flex:${n}">${n}</u>` : '').join('')}</span></button>${an ? `<section class="rs-auf" aria-label="${esc(R.n)}"><div class="rs-k"><b>${esc(R.n)}</b>${R.z ? `<span>${esc(R.z)}</span>` : ''}${R.o ? '' : '<em>leicht<i></i>schwer</em>'}</div><div class="rs-z${R.o ? ' ohne' : ''}" data-rs="${esc(R.k)}">${R.ids.map((id, j) => `<div class="rs-s st${stufe(BY[id])}">${R.o ? '' : `<div class="rs-n"><b>${j + 1}</b></div>`}${kach(BY[id])}</div>`).join('')}</div></section>` : ''}`; }).join('')}</div>`;
+  };
+  const rollMerk = (el) => { const z = el.querySelector('.rs-z'); return z ? [z.dataset.rs, z.scrollLeft] : null; };
+  const rollHol = (el, m) => { const z = m && el.querySelector('.rs-z'); if (z && z.dataset.rs === m[0]) z.scrollLeft = m[1]; };
   const POS = [['liegen', 'Liegen'], ['vierf', 'Vierfüßler'], ['sitz', 'Sitz'], ['stand', 'Stand']];
   const HM = [['ohne', 'ohne'], ['band', 'Band'], ['ball', 'Ball'], ['hantel', 'Hantel'], ['stab', 'Stab']];
   const SER = [1, 2, 3], WDH = [8, 10, 12, 15, 20];
@@ -379,7 +477,7 @@
     } else {
       const offen = el.__offen;
       html = `<div class="ha-kopf"><b>Hausaufgaben${prog.length ? ' · ' + prog.length + (prog.length === 1 ? ' Übung' : ' Übungen') : ''}</b><button type="button" class="ha-kn zwei" data-a="neu">+ Übung</button></div>`
-        + (prog.length ? `<div class="ha-raster">${prog.map((x, i) => { const k = BY[x.id]; if (!k) return ''; return `<div class="ha-ue${offen === i ? ' auf' : ''}"><button type="button" class="ha-ue-k" data-a="auf" data-i="${i}">${paar(x.id)}<span class="ha-ue-n">${esc(k.n)}<b class="ha-pille">${dos(x)} ✎</b></span></button>${offen === i ? `<div class="ha-dos">${stepper(x, i)}<button type="button" class="ha-weg" data-a="weg" data-i="${i}">Übung entfernen</button></div>` : ''}</div>` }).join('')}</div>`
+        + (prog.length ? `<div class="ha-raster">${prog.map((x, i) => { const k = BY[x.id]; if (!k) return ''; return `<div class="ha-ue${offen === i ? ' auf' : ''}"><button type="button" class="ha-ue-k" data-a="auf" data-i="${i}">${paar(x.id)}<span class="ha-ue-n">${esc(k.n)}<b class="ha-pille">${dos(x)} ✎</b></span></button>${offen === i ? `<div class="ha-dos">${stepper(x, i)}<button type="button" class="ha-weg" data-a="weg" data-i="${i}">Übung entfernen</button></div>${tauschZeile(prog, i)}` : ''}</div>` }).join('')}</div>`
           : `<p class="ha-leer">Noch keine Übungen. Über „+ Übung“ nach Region auswählen${opt.P && regionen(opt.P).length ? ', Vorschläge passend zum Befund stehen oben' : ''}.</p>`)
         + (prog.length ? `<div class="ha-fuss"><button type="button" class="ha-kn" data-a="druck">Blatt zeigen</button><button type="button" class="ha-kn zwei" data-a="druck">Drucken / Teilen</button></div>` : '');
     }
@@ -396,6 +494,7 @@
       if (a === 'auf') { el.__offen = el.__offen === i ? null : i; return karte(el, o); }
       if (/^[sw][+-]$/.test(a)) { const k = a[0]; p[i][k] = Math.max(1, Math.min(k === 's' ? 10 : 99, p[i][k] + (a[1] === '+' ? 1 : -1))); }
       if (a === 'weg') { p.splice(i, 1); el.__offen = null; }
+      if (a === 'tausch') tausche(p, i, +b.dataset.v);
       o.prog = p; karte(el, o);
       o.setze(p);
     };
@@ -433,6 +532,7 @@
 <div class="hz-meta"><span>${k.r.map(regName).join(', ')}</span><span>${esc(POS.find((x) => x[0] === k.p)?.[1] ?? '')}</span><span>${k.h === 'ohne' ? 'ohne Hilfsmittel' : esc(HM.find((x) => x[0] === k.h)?.[1] ?? '')}</span></div>
 <div class="hz-txt"><h5>So geht’s</h5><p>${esc(k.t)}</p></div>
 <dl class="hz-dl"><div><dt>Startdosis</dt><dd>3 × 10</dd></div>${inV.length ? `<div><dt>In Vorlagen</dt><dd>${inV.map(esc).join(', ')}</dd></div>` : ''}</dl>
+${d ? tauschZeile(prog, prog.findIndex((x) => x.id === k.id)) : ''}
 <button type="button" class="hz-los${d ? ' drin' : ''}" data-a="add" data-id="${k.id}">${d ? IC.hak + 'Im Programm · entfernen' : IC.plus + 'Zum Programm'}</button>
 </section>`; };
 
@@ -460,10 +560,14 @@
         const navB = ([k, t], c = '') => `<button type="button"${c} aria-current="${!q && ST.reg === k}" data-a="f" data-g="reg" data-v="${k}"><span>${t}</span><small>${nReg(k)}</small></button>`;
         const offen = (g, rs) => !q && (ST.reg === 'g:' + g || rs.includes(ST.reg));
         const nav = `<div class="hx2-nav" role="navigation">${GRP.map(([g, t, rs]) => navB(['g:' + g, t + '<i class="hx2-pf" aria-hidden="true"></i>'], ` class="hx2-g" aria-expanded="${offen(g, rs)}"`) + (offen(g, rs) ? rs.map((r) => navB(REG.find((x) => x[0] === r))).join('') : '')).join('')}${grp('Ausgangsstellung', 'pos', POS)}${grp("Hilfsmittel", "hm", HM)}</div>`;
+        const regL = REG.filter(([r]) => ST.reg?.startsWith('g:') ? GRP.find((g) => 'g:' + g[0] === ST.reg)?.[2].includes(r) : r === ST.reg);
+        const stapel2 = q || !L.length ? '' : regL.map(([r, t]) => { const M = L.filter((k) => k.r.includes(r)); return M.length ? (regL.length > 1 ? `<h5 class="rs-reg">${t}</h5>` : '') + stapelGitter(r, (k) => L.includes(k), kachel, ST.rh, hat) : ''; }).join('');
         const stapel = prog.slice(0, 4).map((x) => BY[x.id] ? `<img src="${bild(x.id, 'ende')}" alt="">` : '').join('');
-        inhalt = `<div class="hx-kopf"><b>Übung hinzufügen</b><button type="button" class="hx-text" data-a="zu">Schließen</button></div><div class="hx2">${nav}<div class="hx2-rechts">${such}${q ? '' : vorBox}<p class="ha-zahl">${titel}</p><div class="ha-liste">${(q ? L.map(kachel).join('') : mitStufen(L, kachel)) || leer}</div></div></div>${dv === 'd2' && ST.info && BY[ST.info] ? (() => { const i = L.findIndex((x) => x.id === ST.info), vo = L[i - 1], na = L[i + 1]; return `<div class="hz2-dim" data-a="info" data-id="${ST.info}"></div>${detail(BY[ST.info], 'hz2', `<span class="hz2-nav"><button type="button" class="hp-ic" data-a="info2" data-id="${vo?.id ?? ''}"${vo ? '' : ' disabled'} aria-label="Vorherige Übung">${IC.zurueck}</button><button type="button" class="hp-ic hz-vor" data-a="info2" data-id="${na?.id ?? ''}"${na ? '' : ' disabled'} aria-label="Nächste Übung">${IC.zurueck}</button></span>`)}`; })() : ''}<div class="hx2-leiste"><span class="hx2-stapel">${stapel}</span><span class="hx2-n">${prog.length ? `<b>${prog.length}</b> im Programm` : 'Noch keine Übung gewählt'}</span><button type="button" class="hx2-ok" data-a="zu"${prog.length ? '' : ' disabled'}>Fertig</button></div>`;
+        inhalt = `<div class="hx-kopf"><b>Übung hinzufügen</b><button type="button" class="hx-text" data-a="zu">Schließen</button></div><div class="hx2">${nav}<div class="hx2-rechts">${such}${q ? '' : vorBox}<p class="ha-zahl">${titel}</p><div class="ha-liste">${q ? L.map(kachel).join('') || leer : ''}</div>${q ? '' : stapel2 || leer}</div></div>${dv === 'd2' && ST.info && BY[ST.info] ? (() => { const RO = reihen(String(ST.rh ?? '').split('|')[0]).find((R) => R.k === ST.rh), LO = !q && RO?.ids.includes(ST.info) ? RO.ids.map((id) => BY[id]).filter((k) => L.includes(k)) : L; const i = LO.findIndex((x) => x.id === ST.info), vo = LO[i - 1], na = LO[i + 1]; return `<div class="hz2-dim" data-a="info" data-id="${ST.info}"></div>${detail(BY[ST.info], 'hz2', `<span class="hz2-nav"><button type="button" class="hp-ic" data-a="info2" data-id="${vo?.id ?? ''}"${vo ? '' : ' disabled'} aria-label="Vorherige Übung">${IC.zurueck}</button><button type="button" class="hp-ic hz-vor" data-a="info2" data-id="${na?.id ?? ''}"${na ? '' : ' disabled'} aria-label="Nächste Übung">${IC.zurueck}</button></span>`)}`; })() : ''}<div class="hx2-leiste"><span class="hx2-stapel">${stapel}</span><span class="hx2-n">${prog.length ? `<b>${prog.length}</b> im Programm` : 'Noch keine Übung gewählt'}</span><button type="button" class="hx2-ok" data-a="zu"${prog.length ? '' : ' disabled'}>Fertig</button></div>`;
       }
+      const rm = rollMerk(huelle);
       huelle.innerHTML = `<div class="ha-dim" data-a="zu"></div><div class="ha-sheet hx hx-${bv} hz-${dv}${ST.info ? ' hz-auf-an' : ''}" role="dialog" aria-label="Übung hinzufügen"><div class="ha-griff"></div>${inhalt}</div>`;
+      rollHol(huelle, rm);
       // Clip läuft nur, solange Maus oder Stift über der Kachel ist; sonst steht das Startbild
       if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) huelle.querySelectorAll('.hz-ka').forEach((ka) => {
         const v = ka.querySelector('.hc video'); if (!v) return; v.muted = true;
@@ -502,6 +606,8 @@
         // iPad schickt nach dem Öffnen manchmal einen zweiten Klick hinterher, der auf dem Abdunkler landet: kurz danach nicht schließen
         if (ST.info && Date.now() - (ST.infoAuf || 0) < 500) return;
         ST.info = ST.info === b.dataset.id ? null : b.dataset.id; if (ST.info) ST.infoAuf = Date.now(); return male(); }
+      if (a === 'stapel') { ST.rh = ST.rh === b.dataset.v ? null : b.dataset.v; return male(); }
+      if (a === 'tausch') { const i = +b.dataset.i; prog = tausche(JSON.parse(JSON.stringify(prog)), i, +b.dataset.v); if (ST.info) ST.info = prog[i].id; opt.setze(JSON.parse(JSON.stringify(prog))); opt.prog = prog; return male(); }
       if (a === 'info2') { ST.info = b.dataset.id || ST.info; return male(); }
       if (a === 'f') { const g = b.dataset.g, v = b.dataset.v || null; ST[g] = g === 'reg' ? v : (ST[g] === v ? null : v); if (g === 'reg') { ST.q = ''; } return male(); }
       if (a === 'raus' || /^[sw][+-]$/.test(a)) {
@@ -511,7 +617,7 @@
       }
       if (a === 'add') {
         const id = b.dataset.id;
-        prog = hat(id) ? prog.filter((x) => x.id !== id) : [...prog, { id, s: 3, w: 10 }];
+        prog = hat(id) ? prog.filter((x) => x.id !== id) : [...prog, neuX(id, b.closest('.rs-z')?.dataset.rs ?? (reihen(String(ST.rh ?? '').split('|')[0]).find((R) => R.k === ST.rh && R.ids.includes(id)) ? ST.rh : null))];
         opt.setze(JSON.parse(JSON.stringify(prog)));
         opt.prog = prog;
         male();
@@ -711,7 +817,7 @@ ${prog.filter((x) => BY[x.id]).map((x, i) => { const k = BY[x.id]; return `<div 
     const leerY = `<button type="button" class="hy-leer" data-a="neu"><span class="hp-start-ic">${IC.plus}</span><b>Übungen auswählen</b><small>aus ${KAT.length} Übungen mit Bildern, oder eine Vorlage laden</small></button>`;
     const aktionen = `<div class="hy-akts"><button type="button" class="hp-kn zwei" data-a="kopie"${frei.length ? '' : ' disabled'}>${el.__kopiert ? IC.hak + 'Kopiert' : IC.text + 'Text kopieren'}</button><button type="button" class="hp-kn" data-a="druck"${frei.length ? '' : ' disabled'}>${IC.blatt}Blatt erstellen</button></div>`;
     const PRE = [[3, 8], [3, 10], [3, 15]];
-    const reihe2 = (x, i) => { const k = BY[x.id], hOffen = el.__hinw === i || x.h; return `<li class="hy-z gross"><span class="hy-nr">${i + 1}</span><div class="hy-bild">${paar(x.id)}</div><div class="hy-txt"><b>${esc(k.n)}</b><small>${esc(k.z)}</small><p>${esc(k.t)}</p></div><div class="hy-dos"><div class="hy-dz">${stepper(x, i)}<div class="hy-pre" role="group" aria-label="Schnellwahl">${PRE.map(([s2, w2]) => `<button type="button" data-a="preset" data-i="${i}" data-v="${s2}x${w2}" aria-pressed="${x.s === s2 && x.w === w2}">${s2} × ${w2}</button>`).join('')}</div></div>${hOffen ? `<div class="hy-hz"><input class="hy-hinw" data-i="${i}" maxlength="140" placeholder="Hinweis für den Patienten, z. B. nur bis zur Schmerzgrenze" value="${esc(x.h || '')}" aria-label="Hinweis für den Patienten"><button type="button" class="hp-ic klein" data-a="hinwweg" data-i="${i}" aria-label="Hinweis entfernen">${IC.weg}</button></div>` : `<button type="button" class="hy-hplus" data-a="hinw" data-i="${i}">${IC.plus}Hinweis für den Patienten</button>`}</div><div class="hy-akt"><button type="button" class="hp-ic klein" data-a="hoch" data-i="${i}" aria-label="Nach oben"${i ? '' : ' disabled'}>${IC.hoch}</button><button type="button" class="hp-ic klein hy-runter" data-a="runter" data-i="${i}" aria-label="Nach unten"${i < frei.length - 1 ? '' : ' disabled'}>${IC.hoch}</button><button type="button" class="hp-ic klein" data-a="weg" data-i="${i}" aria-label="Entfernen">${IC.weg}</button></div></li>`; };
+    const reihe2 = (x, i) => { const k = BY[x.id], hOffen = el.__hinw === i || x.h; return `<li class="hy-z gross"><span class="hy-nr">${i + 1}</span><div class="hy-bild">${paar(x.id)}</div><div class="hy-txt"><b>${esc(k.n)}</b><small>${esc(k.z)}</small><p>${esc(k.t)}</p></div><div class="hy-dos"><div class="hy-dz">${stepper(x, i)}<div class="hy-pre" role="group" aria-label="Schnellwahl">${PRE.map(([s2, w2]) => `<button type="button" data-a="preset" data-i="${i}" data-v="${s2}x${w2}" aria-pressed="${x.s === s2 && x.w === w2}">${s2} × ${w2}</button>`).join('')}</div></div>${hOffen ? `<div class="hy-hz"><input class="hy-hinw" data-i="${i}" maxlength="140" placeholder="Hinweis für den Patienten, z. B. nur bis zur Schmerzgrenze" value="${esc(x.h || '')}" aria-label="Hinweis für den Patienten"><button type="button" class="hp-ic klein" data-a="hinwweg" data-i="${i}" aria-label="Hinweis entfernen">${IC.weg}</button></div>` : `<button type="button" class="hy-hplus" data-a="hinw" data-i="${i}">${IC.plus}Hinweis für den Patienten</button>`}</div><div class="hy-akt"><button type="button" class="hp-ic klein" data-a="hoch" data-i="${i}" aria-label="Nach oben"${i ? '' : ' disabled'}>${IC.hoch}</button><button type="button" class="hp-ic klein hy-runter" data-a="runter" data-i="${i}" aria-label="Nach unten"${i < frei.length - 1 ? '' : ' disabled'}>${IC.hoch}</button><button type="button" class="hp-ic klein" data-a="weg" data-i="${i}" aria-label="Entfernen">${IC.weg}</button></div>${tauschZeile(frei, i)}</li>`; };
     const merkZ = el.__merken ? `<div class="hy-merk"><input class="hq-in" maxlength="40" placeholder="Name der Vorlage, z. B. Knie nach OP Woche 2" aria-label="Name der Vorlage"><button type="button" class="hp-kn" data-a="speichern">Merken</button><button type="button" class="hp-link" data-a="merkzu">Abbrechen</button></div>` : merk;
     const vKarten = `<div class="hy-vgrid">${alleV.map((t) => `<button type="button" class="hq-vk" ${vAkt(t)}>${mosaik(t.ids)}<b>${esc(t.n)}</b><small>${anz(t.ids.length)}${t.eig != null ? ' · eigene' : ''}</small></button>`).join('')}</div>`;
     const ans = el.__ans || 'prog';
@@ -738,7 +844,7 @@ ${prog.filter((x) => BY[x.id]).map((x, i) => { const k = BY[x.id]; return `<div 
       const inV = ai ? VORL.filter((t) => t.ids.includes(ai.id)).map((t) => t.n) : [];
       const det = ai ? `<div class="hb-dim" data-a="ainfo" data-id="${ai.id}"></div><section class="hb-det" role="dialog" aria-label="${esc(ai.n)}"><div class="hb-det-k"><div><h4>${esc(ai.n)}</h4><small>${esc(ai.z)}</small></div><button type="button" class="hp-ic" data-a="ainfo" data-id="${ai.id}" aria-label="Schließen">${IC.weg}</button></div><div class="hb-det-b">${VIDEO.has(ai.id) ? videoFig(ai.id) : `<figure><img src="${bild(ai.id, 'start')}" alt="Ausgangsstellung"><figcaption>Start</figcaption></figure><figure><img src="${bild(ai.id, 'ende')}" alt="Endstellung"><figcaption>Ende</figcaption></figure>`}</div><div class="hb-det-m"><span>${ai.r.map(regName).join(', ')}</span><span>${esc(POS.find((x) => x[0] === ai.p)?.[1] ?? '')}</span><span>${ai.h === 'ohne' ? 'ohne Hilfsmittel' : esc(HM.find((x) => x[0] === ai.h)?.[1] ?? '')}</span></div><p class="hb-det-t">${esc(ai.t)}</p>${inV.length ? `<p class="hb-det-v"><b>In Vorlagen:</b> ${inV.map(esc).join(', ')}</p>` : ''}<button type="button" class="hp-kn${drin(ai.id) ? ' zwei' : ''} hb-det-los" data-a="aadd" data-id="${ai.id}">${drin(ai.id) ? IC.hak + 'Im Programm · entfernen' : IC.plus + 'Zum Programm'}</button></section>` : ''; return det; };
       el.__detF = detF; const det = detF(el.__ai);
-      ansHtml = `<div class="hb-alle"><div class="hb-sprung" role="group" aria-label="Bereich wählen">${GRP.map(([g, t, rs]) => `<button type="button" class="hb-g" data-a="agrp" data-v="${g}" aria-pressed="${ag === g}">${t}<i class="hx2-pf" aria-hidden="true"></i><span>${KAT.filter((k) => inReg(k, 'g:' + g)).length}</span></button>`).join('')}${ag ? `<div class="hb-sprung2">${regs.filter(([r]) => GRP.find((g) => g[0] === ag)[2].includes(r)).map(([r, n2, L]) => `<button type="button" data-a="areg2" data-v="${r}" aria-pressed="${ar === r}">${n2}<span>${L.length}</span></button>`).join('')}</div>` : ''}</div>${regs.filter(([r]) => ar ? r === ar : !ag || GRP.find((g) => g[0] === ag)[2].includes(r)).map(([r, n2, L]) => `<section class="hb-reg" id="hb-r-${r}"><h3>${n2}<span>${L.length} Übungen</span></h3><div class="hb-grid">${mitStufen(L, kach)}</div></section>`).join('')}</div>${det}`;
+      ansHtml = `<div class="hb-alle"><div class="hb-sprung" role="group" aria-label="Bereich wählen">${GRP.map(([g, t, rs]) => `<button type="button" class="hb-g" data-a="agrp" data-v="${g}" aria-pressed="${ag === g}">${t}<i class="hx2-pf" aria-hidden="true"></i><span>${KAT.filter((k) => inReg(k, 'g:' + g)).length}</span></button>`).join('')}${ag ? `<div class="hb-sprung2">${regs.filter(([r]) => GRP.find((g) => g[0] === ag)[2].includes(r)).map(([r, n2, L]) => `<button type="button" data-a="areg2" data-v="${r}" aria-pressed="${ar === r}">${n2}<span>${L.length}</span></button>`).join('')}</div>` : ''}</div>${regs.filter(([r]) => ar ? r === ar : !ag || GRP.find((g) => g[0] === ag)[2].includes(r)).map(([r, n2, L]) => `<section class="hb-reg" id="hb-r-${r}"><h3>${n2}<span>${L.length} Übungen</span></h3>${stapelGitter(r, () => true, kach, el.__rh, drin)}</section>`).join('')}</div>${det}`;
     }
     html = `<div class="hp hy hy-2">
 <div class="hy-top"><div class="hy-zahl"><b>${frei.length}</b><span>${frei.length === 1 ? 'Übung' : 'Übungen'}</span></div>${frei.length ? `<div class="hy-oft" role="group" aria-label="Wie oft üben"><span>Üben</span>${OFT.map((o) => `<button type="button" data-a="oft" data-v="${o}" aria-pressed="${oft === o}">${o}</button>`).join('')}</div>` : '<span class="hy-sp"></span>'}${aktionen}</div>
@@ -746,7 +852,7 @@ ${frei.length ? `<div class="hy-chips"><span>Vorlage dazu</span>${alleV.map((t) 
 <ol class="hy-liste gross">${frei.map(reihe2).join('')}</ol>
 <div class="hy-unten"><button type="button" class="hy-plus" data-a="neu">${IC.plus}Übung hinzufügen</button>${merkZ}<span class="hy-sp"></span><button type="button" class="hp-link warn" data-a="leeren">Programm leeren</button></div>` : `${leerY}<div class="hy-sk" style="margin-top:22px"><h4>Oder mit einer Vorlage beginnen</h4><span class="hp-hint">Entwurf, fachlich prüfen</span></div>${vKarten}`}</div>`;
     html = ans === 'prog' ? html.replace('<div class="hp hy hy-2">', '<div class="hp hy hy-2">' + tabs) : `<div class="hp hy hy-2 hb-ans-${ans}">${tabs}${ansHtml}</div>`;
-    if (el.__html !== html) { el.innerHTML = html; el.__html = html; }
+    if (el.__html !== html) { const rm = rollMerk(el); el.innerHTML = html; el.__html = html; rollHol(el, rm); }
     function male() { el.__html = null; panel(el); }
     // Alle Übungen: Clip Start→Ende läuft nur, solange Maus oder Stift über der Kachel ist
     if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
@@ -777,8 +883,10 @@ ${frei.length ? `<div class="hy-chips"><span>Vorlage dazu</span>${alleV.map((t) 
       if (a === 'vsehen') { el.__vd = b.dataset.k; male(); return nachOben(); }
       if (a === 'vzur') { el.__vd = null; return male(); }
       // Details nur ein- und ausblenden, ohne die ganze Liste neu zu bauen (sonst hängt es auf dem iPad)
+      if (a === 'stapel') { el.__rh = el.__rh === b.dataset.v ? null : b.dataset.v; return male(); }
+      if (a === 'tausch') return setze(tausche(JSON.parse(JSON.stringify(frei)), i, +b.dataset.v));
       if (a === 'ainfo') { el.__ai = el.__ai === b.dataset.id ? null : b.dataset.id; el.querySelectorAll('.hb-dim,.hb-det').forEach((x) => x.remove()); if (el.__ai && el.__detF) el.querySelector('.hb-alle')?.insertAdjacentHTML('afterend', el.__detF(el.__ai)); el.__html = null; return; }
-      if (a === 'aadd') { const id = b.dataset.id; return setze(frei.some((x) => x.id === id) ? frei.filter((x) => x.id !== id) : [...frei, { id, s: 3, w: 10 }]); }
+      if (a === 'aadd') { const id = b.dataset.id; return setze(frei.some((x) => x.id === id) ? frei.filter((x) => x.id !== id) : [...frei, neuX(id, b.closest('.rs-z')?.dataset.rs)]); }
       if (el.__vid) { el.__vid.pause?.(); }
       if (a === 'agrp') { el.__ag = el.__ag === b.dataset.v ? null : b.dataset.v; el.__ar = null; return male(); }
       if (a === 'areg2') { el.__ar = el.__ar === b.dataset.v ? null : b.dataset.v; return male(); }
@@ -1184,6 +1292,32 @@ ${frei.length ? `<div class="hy-chips"><span>Vorlage dazu</span>${alleV.map((t) 
 .hb-sprung button:active,.hb-ka button:active,.hb-tabs button:active{transform:scale(.97)}
 .hb-reg{scroll-margin-top:64px;margin:0 0 26px}
 .hb-reg h3{display:flex;align-items:baseline;gap:8px;margin:0 0 10px;font-size:1.25rem;letter-spacing:-.01em}
+.rs-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));grid-auto-flow:row dense;gap:14px}
+.rs-reg{margin:18px 0 8px!important;font-size:1.0625rem!important}
+.rs{position:relative;display:flex;flex-direction:column;min-width:0;border:0;border-radius:16px;padding:0 12px 12px;background:var(--flaeche,#fff);color:inherit;font:inherit;text-align:left;cursor:pointer;box-shadow:0 0 0 1px var(--linie,#e3e5dc),0 6px 14px -10px rgba(20,40,10,.3);transition:transform 160ms cubic-bezier(.23,1,.32,1)}
+.rs:active{transform:scale(.98)}.rs.auf{box-shadow:0 0 0 2px var(--tape,#4f6d10)}
+.rs-b{position:relative;display:block;height:118px;margin:12px 0 10px}
+.rs-b img{position:absolute;left:0;right:0;bottom:0;margin:0 auto;width:100%;height:100px;object-fit:cover;border-radius:10px;background:#ece7e4;box-shadow:0 0 0 2px var(--flaeche,#fff),0 2px 6px rgba(0,0,0,.18)}
+.rs-b.n3 img:nth-child(1){bottom:18px;width:80%}.rs-b.n3 img:nth-child(2),.rs-b.n2 img:nth-child(1){bottom:9px;width:90%}
+.rs>b{font-size:1rem;line-height:1.2}.rs>small{margin:2px 0 10px;color:var(--schrift2,#5f6556);font-size:.875rem}
+.rs-d{position:absolute;right:18px;top:38px;padding:3px 9px;border-radius:9px;background:#ddf6a2;color:#2f4208;font-style:normal;font-size:.75rem;font-weight:700}
+.rs-l{display:flex;gap:3px;margin-top:auto}.rs-l u{flex:1;text-decoration:none;text-align:center;font-size:.75rem;font-weight:700;border-radius:5px;padding:2px 0;background:var(--st,var(--grund,#e8ebe0));color:var(--sts,var(--schrift2,#5f6556))}
+.st1{--st:#8fc079;--sts:#1a1a1a}.st2{--st:#e6c04a;--sts:#1a1a1a}.st3{--st:#e88a63;--sts:#1a1a1a}
+.rs-auf{--rf:color-mix(in srgb,var(--tape,#4f6d10) 9%,var(--grund,#f3f5ee));grid-column:1/-1;min-width:0;border-radius:18px;padding:14px 0 10px;background:var(--rf)}
+.rs-k{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px;margin:0 16px 8px}.rs-k>b{font-size:1.125rem}.rs-k>span{color:var(--schrift2,#5f6556);font-size:.9375rem}
+.rs-k em{margin-left:auto;display:flex;align-items:center;gap:8px;font-style:normal;font-size:.8125rem;color:var(--schrift2,#5f6556)}.rs-k em i{width:90px;height:6px;border-radius:3px;background:linear-gradient(90deg,#8fc079,#e6c04a,#e88a63)}
+.rs-z{display:flex;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;padding:3px 4px 8px 16px;scrollbar-width:none}.rs-z::-webkit-scrollbar{display:none}
+.rs-s{flex:1 0 196px;max-width:260px;padding-right:12px;display:flex;flex-direction:column}.rs-s>.hb-ka,.rs-s>.hz-ka{flex:1}
+.rs-n{position:relative;height:28px;margin:0 -12px 7px 0}.rs-n::before{content:'';position:absolute;left:0;right:0;top:12px;height:4px;background:var(--st)}.rs-s:last-child .rs-n::before{right:12px;border-radius:0 3px 3px 0}
+.rs-n b{position:relative;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--st);color:#1a1a1a;font-size:.9375rem;box-shadow:0 0 0 3px var(--rf)}
+.rt{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;margin-top:12px;padding:8px;border-radius:14px;background:var(--grund,#f3f5ee)}
+.rt-k{display:flex;align-items:center;gap:10px;min-width:0;min-height:58px;border:0;border-radius:11px;padding:5px 12px 5px 5px;background:var(--flaeche,#fff);color:inherit;font:inherit;text-align:left;cursor:pointer;box-shadow:0 0 0 1px var(--linie,#e3e5dc);transition:transform 160ms ease-out}.rt-k:active{transform:scale(.98)}
+.rt-k.r{flex-direction:row-reverse;text-align:right;padding:5px 5px 5px 12px}.rt-k img{flex:none;width:76px;height:48px;object-fit:cover;border-radius:7px}.rt-k span{flex:1;min-width:0}
+.rt-k small{display:block;color:var(--tape,#4f6d10);font-weight:700;font-size:.8125rem}.rt-k b{display:block;font-size:.9375rem;font-weight:600;line-height:1.2}
+.rt-k.leer{background:none;box-shadow:none;cursor:default;color:var(--schrift2,#5f6556);font-size:.8125rem;justify-content:center;padding:0 8px;text-align:center}
+.rt-m{text-align:center}.rt-m b{display:block;font-size:.875rem;font-weight:600}.rt-m small{color:var(--schrift2,#5f6556);font-size:.8125rem}
+.rt-m i{display:flex;gap:4px;justify-content:center;margin:6px 0}.rt-m u{width:8px;height:8px;border-radius:50%;background:var(--rahmen,#d6dacb)}.rt-m u.vor{background:color-mix(in srgb,var(--tape,#4f6d10) 45%,transparent)}.rt-m u.an{background:var(--tape,#4f6d10);transform:scale(1.3)}
+@media (max-width:700px){.rs-g{grid-template-columns:1fr 1fr;gap:10px}.rs-s{flex-basis:168px}.rt{grid-template-columns:1fr 1fr;gap:8px}.rt-m{grid-column:1/-1;grid-row:1}.rt-k img{width:52px;height:40px}.rt-k b{font-size:.8125rem}}
 .ha-stufe{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:.8125rem;font-weight:700;letter-spacing:.01em;color:var(--schrift2,#5f6556)}.ha-stufe:first-child{margin-top:0}.ha-stufe::before{content:'';width:8px;height:8px;border-radius:50%;background:#7fb069}.ha-st2::before{background:#e0b83c}.ha-st3::before{background:#d9734a}.ha-stufe::after{content:'';flex:1;height:1px;background:var(--linie,#dfe2d6)}
 .hb-reg h3 span{font-size:.875rem;font-weight:500;color:var(--schrift2,#5f6556)}
 .hb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
