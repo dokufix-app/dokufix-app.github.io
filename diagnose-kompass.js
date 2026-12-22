@@ -316,7 +316,7 @@
     box.querySelectorAll('.dk-m').forEach(function (b) { b.onclick = function () { var k = b.dataset.m; zustand.w.m[k] = !zustand.w.m[k]; b.setAttribute('aria-pressed', zustand.w.m[k]); textNeu(); }; });
     box.querySelectorAll('[data-seite]').forEach(function (b) { b.onclick = function () { zustand.w.seite = b.dataset.seite; textNeu(); }; });
     box.querySelectorAll('[data-modus]').forEach(function (b) { b.onclick = function () { zustand.w.modus = b.dataset.modus; textNeu(); }; });
-    box.querySelectorAll('.dk-wechsel .dk-seg').forEach(function (b) { b.onclick = function () { var E2 = laden(b.dataset.art, b.dataset.art === 'karte' ? b.dataset.id.replace(/^k:/, '') : b.dataset.id); if (E2) { E2.icdHinweis = E2.icdHinweis || E.icdHinweis; zeigen(E2); } }; });
+    box.querySelectorAll('.dk-wechsel .dk-seg').forEach(function (b) { b.onclick = function () { var E2 = laden(b.dataset.art, b.dataset.art === 'karte' ? b.dataset.id.replace(/^k:/, '') : b.dataset.id); if (E2) { var seite = zustand.w.seite; if (!E2.icdHinweis) E2 = Object.assign({}, E2, { icdHinweis: E.icdHinweis }); zeigen(E2); zustand.w.seite = seite; textNeu(); } }; });
     if (clip) box.querySelector('.dk-clip').onclick = function () { clipZeigen(clipId, clip); };
     box.querySelector('.dk-kopieren').onclick = kopieren;
     textNeu();
@@ -377,8 +377,12 @@
     return raus;
   }
   function ausBefund(t) {
-    auf({ ohneFokus: true, zurueck: 'Erstbefund' });
+    auf({ ohneFokus: true, zurueck: t.zurueck || 'Erstbefund' });
     var E = laden(t.art, t.id); if (!E) return;
+    /* Passen mehrere Einträge zur Diagnose: oben umschalten statt raten */
+    if (t.wechsel && t.wechsel.length > 1 && !E.icdHinweis) E = Object.assign({}, E, { icdHinweis: {
+      titel: 'Mehrere Einträge passen zur Diagnose', text: 'Such den aus, der zum Befund passt.',
+      wechsel: t.wechsel.map(function (x) { return { art: x.art, id: x.art === 'karte' ? 'k:' + x.id : x.id, t: x.titel }; }) } });
     merken({ art: t.art, id: t.id, code: (E.icd || [])[0] || t.code, titel: E.titel });
     zeigen(E);
     if (t.seite) { zustand.w.seite = t.seite; textNeu(); }
